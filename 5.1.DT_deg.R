@@ -64,15 +64,7 @@ volcano_plot <- function(deg_df, title) {
 }
 
 save_enrich_plots <- function(enrich_list, prefix) {
-  for (nm in names(enrich_list)) {
-    res <- enrich_list[[nm]]
-    if (is.null(res) || nrow(res@result) == 0) next
-    sig_n <- sum(res@result$p.adjust < 0.05)
-    if (sig_n == 0) next
-    p <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res)
-    ggsave(file.path(png_dir, paste0(prefix, "_", nm, "_gsea.pdf")),
-           plot = p, width = 8, height = 8)
-  }
+  pathwayenrich_dotplot(enrich_list, file.path(png_dir, paste0(prefix, "_gsea_dotplot.pdf")))
 }
 
 run_comparison <- function(cells, label) {

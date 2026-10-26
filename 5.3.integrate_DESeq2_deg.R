@@ -23,6 +23,7 @@ suppressPackageStartupMessages({
 })
 source("~/VisHD/functions.R")
 
+source(path.expand("~/VisHD/5.3.volcano_plot.R"))   # plot_deseq_volcano()
 # ── Config ────────────────────────────────────────────────────────────────────
 samples  <- c("LUT-245-07", "LUT-245-09", "LUT-245-10", "LUT-245-11",
               "LUT-245-15", "LUT-245-16", "LUT-245-17", "LUT-245-20")
@@ -193,32 +194,9 @@ p_pca <- ggplot(pca_data, aes(PC1, PC2,
 ggsave(file.path(png_dir, "1_PCA_pseudobulk.png"),
        p_pca, width = 9, height = 6, dpi = 200)
 
-# 5b. Volcano plot
-p_vol <- res_df %>%
-  filter(!is.na(pvalue)) %>%
-  mutate(
-    sig       = !is.na(padj) & padj < 0.05 & abs(log2FoldChange) > 1.25,
-    direction = case_when(
-      sig & log2FoldChange > 0 ~ "Up",
-      sig & log2FoldChange < 0 ~ "Down",
-      TRUE ~ "NS"
-    ),
-    label = ifelse(sig, gene, NA_character_)
-  ) %>%
-  ggplot(aes(log2FoldChange, -log10(pvalue + 1e-300),
-             colour = direction, label = label)) +
-  geom_point(size = 0.8, alpha = 0.7) +
-  geom_text_repel(size = 2.5, max.overlaps = 25, na.rm = TRUE) +
-  scale_colour_manual(values = c(NS = "grey70", Up = "firebrick", Down = "royalblue")) +
-  geom_vline(xintercept = c(-1.25, 1.25), linetype = "dashed", colour = "grey40") +
-  geom_hline(yintercept = -log10(0.05), linetype = "dashed", colour = "grey40") +
-  labs(title = "DT vs CB — pseudobulk DESeq2 (all samples)",
-       subtitle = paste0(n_sig, " DEGs  |  positive = DT"),
-       x = "log2 Fold Change", y = "-log10(p-value)") +
-  theme_classic() +
-  theme(legend.position = "none")
-ggsave(file.path(png_dir, "2_volcano_DT_vs_CB.png"),
-       p_vol, width = 7, height = 5, dpi = 200)
+# 5b. Volcano plot (shared style, see 5.3.volcano_plot.R)
+plot_deseq_volcano(res_df, file.path(png_dir, "2_volcano_DT_vs_CB.png"),
+                   "DT vs CB - pseudobulk DESeq2, paired by sample and subclone", pos = "DT", neg = "CB")
 
 # 5c. MA plot
 p_ma <- res_df %>%
@@ -237,43 +215,47 @@ ggsave(file.path(png_dir, "3_MA_plot.png"),
        p_ma, width = 6, height = 4, dpi = 200)
 
 # 5d. Heatmap of top DEGs (VST z-scores)
-sig_genes <- res_df %>% filter(!is.na(padj), padj < 0.05) %>% mutate(score = abs(log2FoldChange) / padj)
+sig_genes <- res_df %>% filter(!is.na(padj), padj < 0.05, !grepl("^MT-", gene)) %>%
+  mutate(score = abs(log2FoldChange) / padj)
 top_up    <- sig_genes %>% filter(log2FoldChange > 0) %>% slice_max(score, n = 30)
 top_down  <- sig_genes %>% filter(log2FoldChange < 0) %>% slice_max(score, n = 30)
 top_genes <- bind_rows(top_up, top_down) %>% pull(gene)
 
 if (length(top_genes) >= 5) {
-  mat_hm <- assay(vsd)[top_genes, , drop = FALSE]
-  mat_hm <- t(scale(t(mat_hm)))
+  # genes in columns, pseudobulk samples in rows
+  mat_hm <- t(scale(t(assay(vsd)[top_genes, , drop = FALSE])))
   mat_hm[mat_hm >  3] <-  3
   mat_hm[mat_hm < -3] <- -3
+  mat_hm <- t(mat_hm)
 
   col_fun <- colorRamp2(c(-3, 0, 3), c("#2166AC", "white", "#B2182B"))
   cat_col <- c(CB = "steelblue", DT = "firebrick")
-  sc_lvls <- levels(pb_meta$sample_subclone)
-  sc_col  <- setNames(colorRampPalette(brewer.pal(8, "Set2"))(length(sc_lvls)), sc_lvls)
+  sc_col  <- c("1" = "blue", "2" = "red")
+  cat_hm  <- factor(pb_meta[rownames(mat_hm), "category_bin"], levels = c("CB", "DT"))
 
-  ha <- HeatmapAnnotation(
-    Category       = pb_meta[colnames(mat_hm), "category_bin"],
-    SampleSubclone = pb_meta[colnames(mat_hm), "sample_subclone"],
-    col            = list(Category = cat_col, SampleSubclone = sc_col),
-    annotation_name_side = "left"
+  ra <- rowAnnotation(
+    Category = as.character(cat_hm),
+    Subclone = sub(".*_sc", "", pb_meta[rownames(mat_hm), "sample_subclone"]),
+    col      = list(Category = cat_col, Subclone = sc_col),
+    annotation_name_side = "top"
   )
 
   png(file.path(png_dir, "4_heatmap_top_DEGs.png"),
-      width = 1600, height = 2000, res = 200)
+      width = 2400, height = 1400, res = 200)
   draw(Heatmap(
     mat_hm,
     name              = "z-score",
     col               = col_fun,
-    top_annotation    = ha,
+    left_annotation   = ra,
     show_row_names    = TRUE,
     show_column_names = TRUE,
+    row_labels        = sub("__(DT|CB)$", "", rownames(mat_hm)),   # drop _DT/_CB
     row_names_gp      = gpar(fontsize = 7),
     column_names_gp   = gpar(fontsize = 7),
-    column_title      = paste0("Top ", length(top_genes), " DEGs — DT vs CB"),
-    clustering_method_columns = "ward.D2",
-    column_split      = pb_meta[colnames(mat_hm), "category_bin"]
+    column_names_rot  = 90,
+    column_title      = paste0("Top ", length(top_genes), " DEGs (MT genes excluded) — DT vs CB"),
+    clustering_method_rows = "ward.D2",
+    row_split         = cat_hm
   ))
   dev.off()
   cat("Heatmap saved\n")
@@ -298,15 +280,7 @@ if (nrow(sig_df) > 0) {
   })
   saveRDS(enrich_list, file.path(paired_dir, "enrich_DT_vs_CB.Rds"))
 
-  for (nm in names(enrich_list)) {
-    res_e <- enrich_list[[nm]]
-    if (is.null(res_e) || nrow(res_e@result) == 0) next
-    sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-    if (sig_n == 0) next
-    p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-    ggsave(file.path(png_dir, paste0("5_GSEA_", nm, ".pdf")),
-           p_e, width = 6, height = 10)
-  }
+  pathwayenrich_dotplot(enrich_list, file.path(png_dir, "5_GSEA_dotplot.pdf"))
   cat("Enrichment done\n")
 } else {
   cat("No significant DEGs — skipping enrichment\n")
@@ -330,15 +304,7 @@ enrich_list_all <- lapply(list(Hallmark = Hall, C6 = C6, C5 = C5,
 })
 saveRDS(enrich_list_all, file.path(paired_dir, "enrich_DT_vs_CB_allgenes.Rds"))
 
-for (nm in names(enrich_list_all)) {
-  res_e <- enrich_list_all[[nm]]
-  if (is.null(res_e) || nrow(res_e@result) == 0) next
-  sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-  if (sig_n == 0) next
-  p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-  ggsave(file.path(png_dir, paste0("5b_GSEA_allDEGs_", nm, ".pdf")),
-         p_e, width = 6, height = 10)
-}
+pathwayenrich_dotplot(enrich_list_all, file.path(png_dir, "5b_GSEA_allDEGs_dotplot.pdf"))
 cat("Enrichment (all DEGs, no p-value filter) done\n")
 
 # ── 7. Summary ────────────────────────────────────────────────────────────────
@@ -550,32 +516,9 @@ if (nrow(pb_meta_s) < 4) {
   ggsave(file.path(png_dir_s, "1_PCA_pseudobulk.png"),
          p_pca_s, width = 9, height = 6, dpi = 200)
 
-  # Volcano
-  p_vol_s <- res_s_df %>%
-    filter(!is.na(pvalue)) %>%
-    mutate(
-      sig       = !is.na(padj) & padj < 0.05 & abs(log2FoldChange) > 1.25,
-      direction = case_when(
-        sig & log2FoldChange > 0 ~ "Up",
-        sig & log2FoldChange < 0 ~ "Down",
-        TRUE ~ "NS"
-      ),
-      label = ifelse(sig, gene, NA_character_)
-    ) %>%
-    ggplot(aes(log2FoldChange, -log10(pvalue + 1e-300),
-               colour = direction, label = label)) +
-    geom_point(size = 0.8, alpha = 0.7) +
-    geom_text_repel(size = 2.5, max.overlaps = 25, na.rm = TRUE) +
-    scale_colour_manual(values = c(NS = "grey70", Up = "firebrick", Down = "royalblue")) +
-    geom_vline(xintercept = c(-1.25, 1.25), linetype = "dashed", colour = "grey40") +
-    geom_hline(yintercept = -log10(0.05), linetype = "dashed", colour = "grey40") +
-    labs(title = "DT vs CB — pseudobulk DESeq2 (sample-level)",
-         subtitle = paste0(n_sig_s, " DEGs  |  positive = DT"),
-         x = "log2 Fold Change", y = "-log10(p-value)") +
-    theme_classic() +
-    theme(legend.position = "none")
-  ggsave(file.path(png_dir_s, "2_volcano_DT_vs_CB.png"),
-         p_vol_s, width = 7, height = 5, dpi = 200)
+  # Volcano (shared style, see 5.3.volcano_plot.R)
+  plot_deseq_volcano(res_s_df, file.path(png_dir_s, "2_volcano_DT_vs_CB.png"),
+                     "DT vs CB - pseudobulk DESeq2, paired by sample", pos = "DT", neg = "CB")
 
   # MA plot
   p_ma_s <- res_s_df %>%
@@ -655,15 +598,7 @@ if (nrow(pb_meta_s) < 4) {
     })
     saveRDS(enrich_list_s, file.path(paired_sample_dir, "enrich_DT_vs_CB.Rds"))
 
-    for (nm in names(enrich_list_s)) {
-      res_e <- enrich_list_s[[nm]]
-      if (is.null(res_e) || nrow(res_e@result) == 0) next
-      sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-      if (sig_n == 0) next
-      p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-      ggsave(file.path(png_dir_s, paste0("5_GSEA_", nm, ".pdf")),
-             p_e, width = 6, height = 10)
-    }
+    pathwayenrich_dotplot(enrich_list_s, file.path(png_dir_s, "5_GSEA_dotplot.pdf"))
     cat("Enrichment done (sample-level)\n")
   } else {
     cat("No significant DEGs (sample-level) — skipping enrichment\n")
@@ -687,15 +622,7 @@ if (nrow(pb_meta_s) < 4) {
   })
   saveRDS(enrich_list_all_s, file.path(paired_sample_dir, "enrich_DT_vs_CB_allgenes.Rds"))
 
-  for (nm in names(enrich_list_all_s)) {
-    res_e <- enrich_list_all_s[[nm]]
-    if (is.null(res_e) || nrow(res_e@result) == 0) next
-    sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-    if (sig_n == 0) next
-    p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-    ggsave(file.path(png_dir_s, paste0("5b_GSEA_allDEGs_", nm, ".pdf")),
-           p_e, width = 6, height = 10)
-  }
+  pathwayenrich_dotplot(enrich_list_all_s, file.path(png_dir_s, "5b_GSEA_allDEGs_dotplot.pdf"))
   cat("Enrichment (all DEGs, no p-value filter) done (sample-level)\n")
 
   # Summary
@@ -870,31 +797,9 @@ if (length(unique(pb_meta_dt$cohort)) < 2 || ncol(pb_counts_dt) < 4) {
   ggsave(file.path(png_dir, "7_PCA_cohortB_vs_A_DT.png"),
          p_pca_co, width = 9, height = 6, dpi = 200)
 
-  # 9b. Volcano
-  p_vol_co <- res_co_df %>%
-    filter(!is.na(pvalue)) %>%
-    mutate(
-      sig       = !is.na(padj) & padj < 0.05 & abs(log2FoldChange) > 1.25,
-      direction = case_when(
-        sig & log2FoldChange > 0 ~ "Up",
-        sig & log2FoldChange < 0 ~ "Down",
-        TRUE ~ "NS"
-      ),
-      label = ifelse(sig, gene, NA_character_)
-    ) %>%
-    ggplot(aes(log2FoldChange, -log10(pvalue + 1e-300),
-               colour = direction, label = label)) +
-    geom_point(size = 0.8, alpha = 0.7) +
-    geom_text_repel(size = 2.5, max.overlaps = 25, na.rm = TRUE) +
-    scale_colour_manual(values = c(NS = "grey70", Up = "firebrick", Down = "royalblue")) +
-    geom_vline(xintercept = c(-1.25, 1.25), linetype = "dashed", colour = "grey40") +
-    geom_hline(yintercept = -log10(0.05), linetype = "dashed", colour = "grey40") +
-    labs(title = "Cohort B vs A — DT pseudobulk DESeq2",
-         subtitle = paste0(n_sig_co, " DEGs  |  positive = cohort B"),
-         x = "log2 Fold Change", y = "-log10(p-value)") +
-    theme_classic() + theme(legend.position = "none")
-  ggsave(file.path(png_dir, "8_volcano_cohortB_vs_A_DT.png"),
-         p_vol_co, width = 7, height = 5, dpi = 200)
+  # 9b. Volcano (shared style, see 5.3.volcano_plot.R)
+  plot_deseq_volcano(res_co_df, file.path(png_dir, "8_volcano_cohortB_vs_A_DT.png"),
+                     "Cohort B (2 cycles) vs A (1 cycle) - DT pseudobulk DESeq2, paired subset", pos = "B", neg = "A")
 
   # 9c. MA plot
   p_ma_co <- res_co_df %>%
@@ -968,15 +873,7 @@ if (length(unique(pb_meta_dt$cohort)) < 2 || ncol(pb_counts_dt) < 4) {
     })
     saveRDS(enrich_co, file.path(paired_dir, "enrich_cohortB_vs_A_DT.Rds"))
 
-    for (nm in names(enrich_co)) {
-      res_e <- enrich_co[[nm]]
-      if (is.null(res_e) || nrow(res_e@result) == 0) next
-      sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-      if (sig_n == 0) next
-      p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-      ggsave(file.path(png_dir, paste0("11_GSEA_cohortB_vs_A_DT_", nm, ".pdf")),
-             p_e, width = 6, height = 10)
-    }
+    pathwayenrich_dotplot(enrich_co, file.path(png_dir, "11_GSEA_cohortB_vs_A_DT_dotplot.pdf"))
     cat("Cohort GSEA done\n")
   } else {
     cat("No significant cohort DEGs — skipping GSEA\n")
@@ -998,15 +895,7 @@ if (length(unique(pb_meta_dt$cohort)) < 2 || ncol(pb_counts_dt) < 4) {
   })
   saveRDS(enrich_co_all, file.path(paired_dir, "enrich_cohortB_vs_A_DT_allgenes.Rds"))
 
-  for (nm in names(enrich_co_all)) {
-    res_e <- enrich_co_all[[nm]]
-    if (is.null(res_e) || nrow(res_e@result) == 0) next
-    sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-    if (sig_n == 0) next
-    p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-    ggsave(file.path(png_dir, paste0("11b_GSEA_allDEGs_cohortB_vs_A_DT_", nm, ".pdf")),
-           p_e, width = 6, height = 10)
-  }
+  pathwayenrich_dotplot(enrich_co_all, file.path(png_dir, "11b_GSEA_allDEGs_cohortB_vs_A_DT_dotplot.pdf"))
   cat("Cohort GSEA (all DEGs, no p-value filter) done\n")
 }
 
@@ -1065,25 +954,9 @@ run_unpaired_block <- function(counts, meta, group_var, contrast,
     theme_classic()
   ggsave(file.path(pdir, "1_PCA.png"), p_pca, width = 9, height = 6, dpi = 200)
 
-  # Volcano
-  p_vol <- res_df %>% filter(!is.na(pvalue)) %>%
-    mutate(sig       = !is.na(padj) & padj < 0.05 & abs(log2FoldChange) > 1.25,
-           direction = case_when(
-             sig & log2FoldChange > 0 ~ "Up",
-             sig & log2FoldChange < 0 ~ "Down",
-             TRUE ~ "NS"
-           ),
-           label = ifelse(sig, gene, NA_character_)) %>%
-    ggplot(aes(log2FoldChange, -log10(pvalue + 1e-300), colour = direction, label = label)) +
-    geom_point(size = 0.8, alpha = 0.7) +
-    geom_text_repel(size = 2.5, max.overlaps = 25, na.rm = TRUE) +
-    scale_colour_manual(values = c(NS = "grey70", Up = "firebrick", Down = "royalblue")) +
-    geom_vline(xintercept = c(-1.25, 1.25), linetype = "dashed", colour = "grey40") +
-    geom_hline(yintercept = -log10(0.05), linetype = "dashed", colour = "grey40") +
-    labs(title = title_tag, subtitle = paste0(n_sig, " DEGs  |  positive = ", contrast[2]),
-         x = "log2 Fold Change", y = "-log10(p-value)") +
-    theme_classic() + theme(legend.position = "none")
-  ggsave(file.path(pdir, "2_volcano.png"), p_vol, width = 7, height = 5, dpi = 200)
+  # Volcano (shared style, see 5.3.volcano_plot.R)
+  plot_deseq_volcano(res_df, file.path(pdir, "2_volcano.png"),
+                     paste0(title_tag, " - pseudobulk DESeq2"), pos = contrast[2], neg = contrast[3])
 
   # MA
   p_ma <- res_df %>% filter(!is.na(padj)) %>%
@@ -1128,15 +1001,7 @@ run_unpaired_block <- function(counts, meta, group_var, contrast,
       tryCatch(clusterProfiler::GSEA(gene_list, TERM2GENE = gs, verbose = FALSE),
                error = function(e) NULL, warning = function(w) NULL))
     saveRDS(enrich_list, file.path(out_dir, "enrich.Rds"))
-    for (nm in names(enrich_list)) {
-      re <- enrich_list[[nm]]
-      if (is.null(re) || nrow(re@result) == 0) next
-      sig_n <- sum(re@result$p.adjust < 0.05, na.rm = TRUE)
-      if (sig_n == 0) next
-      ggsave(file.path(pdir, paste0("5_GSEA_", nm, ".pdf")),
-             pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = re),
-             width = 6, height = 10)
-    }
+    pathwayenrich_dotplot(enrich_list, file.path(pdir, "5_GSEA_dotplot.pdf"))
   }
 
   # GSEA across collections — all DEGs regardless of p-value
@@ -1146,15 +1011,7 @@ run_unpaired_block <- function(counts, meta, group_var, contrast,
     tryCatch(clusterProfiler::GSEA(gene_list_all, TERM2GENE = gs, verbose = FALSE),
              error = function(e) NULL, warning = function(w) NULL))
   saveRDS(enrich_list_all, file.path(out_dir, "enrich_allgenes.Rds"))
-  for (nm in names(enrich_list_all)) {
-    re <- enrich_list_all[[nm]]
-    if (is.null(re) || nrow(re@result) == 0) next
-    sig_n <- sum(re@result$p.adjust < 0.05, na.rm = TRUE)
-    if (sig_n == 0) next
-    ggsave(file.path(pdir, paste0("5b_GSEA_allDEGs_", nm, ".pdf")),
-           pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = re),
-           width = 6, height = 10)
-  }
+  pathwayenrich_dotplot(enrich_list_all, file.path(pdir, "5b_GSEA_allDEGs_dotplot.pdf"))
 
   # Summary
   summary_df <- data.frame(

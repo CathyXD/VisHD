@@ -39,7 +39,7 @@ final_palette <- function(v, grey_level = "Tumour") {
   pal
 }
 
-if (!file.exists(integrated_file)) {
+if (file.exists(integrated_file)) {
 # ── 0. Reuse the existing integrated object (skip rebuild) ────────────────────
 cat("Loading existing integrated object:", integrated_file, "\n")
 srt <- qs_read(integrated_file)
@@ -193,7 +193,7 @@ ggsave(file.path(png_dir, "9_spatial_all_samples.png"), p_all,
 # groupdeg signatures on the integrated object. Normals collapse to "Normal".
 metas    <- readRDS("~/VisHD/6.4.merged_module_analysis/metas.Rds")
 groupdeg <- readRDS(paste0("~/VisHD/6.3.archetype_module_Jaccard/",
-                           "group_DEG_enrichment/cross_sample_summary/groupdeg.rds"))
+                           "clean_groupgene/groupgene_clean.Rds"))
 
 # barcode key in the integrated object is slide_<cell>; metas carries slide + cell
 mg_lookup <- setNames(as.character(metas$Module_group),

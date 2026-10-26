@@ -8,7 +8,7 @@
 #SBATCH --output="slurmout/5.3.integrate_DESeq2_deg-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
-#SBATCH --account=pawsey1172
+#SBATCH --account=pawsey1424
 #SBATCH --partition=work
 
 dir="${MYSCRATCH}"

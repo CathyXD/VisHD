@@ -10,7 +10,7 @@
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --partition=work
-#SBATCH --account=pawsey1172
+#SBATCH --account=pawsey1424
 
 dir="${MYSCRATCH}"
 image="docker://swweng/spatial:4.5v6"

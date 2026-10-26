@@ -27,7 +27,7 @@ source("~/VisHD/functions.R")
 
 # 4. Define file paths
 # Finds all directories matching 'LUT-*' to create a list of samples.
-paths <- system("realpath ~/VisHD/raw/LUT*", intern = T)
+paths <- system("realpath ~/VisHD_original/raw/LUT*", intern = T)
 
 # Select the specific sample directory based on the command line argument
 path <- paths[arg]

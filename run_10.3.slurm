@@ -5,7 +5,7 @@
 #SBATCH --mem=150G
 #SBATCH --time=3:00:00
 #SBATCH --job-name=spiat_border
-#SBATCH --array=1
+#SBATCH --array=1-8
 #SBATCH --output="slurmout/10.3.SPIAT_tumour_border-%j-%a.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL

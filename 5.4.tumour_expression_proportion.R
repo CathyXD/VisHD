@@ -22,15 +22,20 @@ base_dir <- "~/VisHD"
 outdir   <- file.path(base_dir, "5.4.expression_proportion")
 png_dir  <- file.path(outdir, "png")
 dir.create(png_dir, showWarnings = FALSE, recursive = TRUE)
+# Wrap a title/subtitle so it fits a figure `width_in` inches wide (cpi = characters per inch).
+wrap_to <- function(x, width_in, cpi) paste(strwrap(x, floor(width_in * cpi)), collapse = "\n")
 
 # ── Gene set: AR + FOLH1 + all DEGs (padj<0.05, |lfc|>1.25) from 5.2 ─────────
 deg_path <- file.path(base_dir, "5.3.DESeq2_results", "paired_sample", "deseq2_res_DT_vs_CB.Rds")
 top_degs <- character(0)
+deg_up_DT <- deg_up_CB <- character(0)
 if (file.exists(deg_path)) {
   res_df <- readRDS(deg_path) %>% filter(!is.na(pvalue))
   top_degs <- res_df %>%
     filter(!is.na(padj), padj < 0.05, abs(log2FoldChange) > 1.25) %>%
     pull(gene)
+  deg_up_DT <- res_df %>% filter(!is.na(padj), padj < 0.05, log2FoldChange >  1.25) %>% pull(gene)
+  deg_up_CB <- res_df %>% filter(!is.na(padj), padj < 0.05, log2FoldChange < -1.25) %>% pull(gene)
   cat("Loaded", length(top_degs), "DEGs (padj<0.05, |lfc|>1.25) from", deg_path, "\n")
 } else {
   message("DEG file not found - proceeding with AR + FOLH1 only.")
@@ -254,20 +259,25 @@ make_prop_plots <- function(df, wilcox_df, tag, plots = c("bar", "box")) {
     ann_y  <- df %>% group_by(gene) %>%
       summarise(y = max(prop, na.rm = TRUE) * 1.08, .groups = "drop")
     ann_df <- left_join(filter(wilcox_df, gene %in% unique(df$gene)), ann_y, by = "gene")
+    bw <- max(n_col * 2, 6)   # keep the title readable for figures with only a few genes
     p_box <- ggplot(df, aes(category, prop, fill = category)) +
       geom_boxplot(alpha = 0.6, outlier.shape = NA) +
-      geom_jitter(width = 0.15, size = 1.2, alpha = 0.8) +
+      geom_line(aes(group = sample), colour = "grey50", linewidth = 0.3) +   # joins CB and DT of the same sample
+      geom_point(size = 1.5) +
       geom_text(data = ann_df, aes(x = 1.5, y = y, label = p_lab),
                 inherit.aes = FALSE, size = 2.8) +
       facet_wrap(~ gene, scales = "free_y", ncol = n_col) +
       scale_fill_manual(values = c(CB = "steelblue", DT = "firebrick")) +
-      labs(title = paste0("DT vs CB positive expression proportion - paired Wilcoxon (", tag, ")"),
-           x = NULL, y = "Positive proportion") +
+      scale_x_discrete(labels = c(CB = "CB\n(pre)", DT = "DT\n(post)")) +
+      labs(title = wrap_to(paste0("Positive expression proportion, CB vs DT (", gsub("_", " ", tag), ")"), bw, 11),
+           subtitle = wrap_to("Each point = one sample; lines join the CB and DT values of the same sample; p = paired Wilcoxon", bw, 15),
+           x = NULL, y = "Proportion of cells with count > 0") +
       theme_classic() +
-      theme(legend.position = "none",
+      theme(legend.position = "none", plot.title = element_text(size = 11),
+            plot.subtitle = element_text(size = 8),
             strip.text = element_text(size = 9, face = "bold"))
     ggsave(file.path(png_dir, paste0("2_boxplot_DT_vs_CB_", tag, ".png")),
-           p_box, width = n_col * 2, height = n_row * 2.8, dpi = 200, limitsize = FALSE)
+           p_box, width = bw, height = n_row * 2.8 + 0.6, dpi = 200, limitsize = FALSE)
   }
 }
 
@@ -350,9 +360,14 @@ gene_pseudobulk <- spanorm_df %>%
   rename(item = gene) %>%
   mutate(sample_category = paste0(sample, "_", category))
 
-met_pseudobulk <- bind_rows(met_pseudobulk_list) %>%
-  rename(item = pathway, value = mean_score) %>%
-  mutate(sample_category = paste0(sample, "_", category))
+met_pseudobulk <- if (length(met_pseudobulk_list) == 0) {
+  tibble(item = character(), sample = character(), category = character(),
+         value = numeric(), sample_category = character())
+} else {
+  bind_rows(met_pseudobulk_list) %>%
+    rename(item = pathway, value = mean_score) %>%
+    mutate(sample_category = paste0(sample, "_", category))
+}
 
 sig_pseudobulk <- sig_score_valid %>%
   group_by(item = signature, sample, category) %>%
@@ -371,15 +386,17 @@ plot_signature_heatmap <- function(df, tag, item_order = NULL, row_split_vec = N
   if (!is.null(item_order)) mat <- mat[intersect(item_order, rownames(mat)), , drop = FALSE]
   mat <- mat[, sort(colnames(mat)), drop = FALSE]
 
+  # row z-score across the sample_category columns; CB and DT columns are split below
   z <- t(scale(t(mat)))
-  z[is.na(z)] <- 0
+  z[!is.finite(z)] <- 0   # constant rows / missing sample_category
 
   cat_anno <- sub("^.*_", "", colnames(z))
   top_ann <- ComplexHeatmap::HeatmapAnnotation(
     Category = cat_anno,
     col      = list(Category = c(CB = "steelblue", DT = "firebrick"))
   )
-  col_fun <- circlize::colorRamp2(c(-2, 0, 2), c("#2166ac", "white", "#b2182b"))
+  m <- min(3, max(abs(z))); if (m == 0) m <- 1
+  col_fun <- circlize::colorRamp2(c(-m, 0, m), c("#2166ac", "white", "#b2182b"))
 
   # Optional row grouping (e.g. epithelial sub-programs) with a colour-coded
   # left annotation + row_split so sub-groups stay visually separated.
@@ -400,16 +417,17 @@ plot_signature_heatmap <- function(df, tag, item_order = NULL, row_split_vec = N
   }
 
   ht <- ComplexHeatmap::Heatmap(
-    z, name = "z-score", col = col_fun,
+    z, name = "row z-score", col = col_fun,
     cluster_rows = TRUE, cluster_columns = TRUE,
+    column_split = factor(cat_anno, levels = c("CB", "DT")),
     row_split = row_split,
     left_annotation = left_ann,
     top_annotation = top_ann,
-    column_title = paste0("Pseudobulk expression z-score (", tag, ")"),
+    column_title = paste0("Pseudobulk expression, row z-score (", tag, "); columns split CB | DT"),
     row_names_gp = grid::gpar(fontsize = 8),
     column_names_gp = grid::gpar(fontsize = 8)
   )
-  out_file <- file.path(png_dir, paste0("4_heatmap_pseudobulk_", tag, ".pdf"))
+  out_file <- file.path(png_dir, paste0("4_heatmap_pseudobulk_zscore_", tag, ".pdf"))
   pdf(out_file, width = max(8, ncol(z) * 0.5), height = max(6, nrow(z) * 0.18 + 2))
   ComplexHeatmap::draw(ht)
   dev.off()
@@ -423,5 +441,53 @@ plot_signature_heatmap(filter(gene_pseudobulk, item %in% top_degs),  "DEGs")
 plot_signature_heatmap(filter(gene_pseudobulk, item %in% epi_genes), "Epithelial", epi_genes, row_split_vec = epi_subtype)
 plot_signature_heatmap(met_pseudobulk, "Metabolism")
 plot_signature_heatmap(sig_pseudobulk, "Signature_scores", names(signature_panels))
+
+# (average-expression boxplots of whole gene sets are now AUCell-based: see 5.4.4.geneset_AUCell.R)
+
+# ── Panel: per-sample mean signature scores, CB vs DT (paired lines + paired Wilcoxon) ──
+# Signature score = AddModuleScore (SpaNorm) per cell; mean over cells per sample x category.
+plot_signature_paired_boxplot <- function(sig_df) {
+  d <- sig_df %>% filter(!is.na(category)) %>%
+    group_by(signature, sample, category) %>% summarise(mean_score = mean(score), .groups = "drop")
+  if (nrow(d) == 0) { message("No signature scores - skipping paired signature boxplot"); return(invisible(NULL)) }
+  stats <- bind_rows(lapply(unique(d$signature), function(s) {
+    w  <- d %>% filter(signature == s) %>% select(sample, category, mean_score) %>%
+      pivot_wider(names_from = category, values_from = mean_score)
+    ok <- !is.na(w$DT) & !is.na(w$CB)
+    p  <- if (sum(ok) >= 3) tryCatch(wilcox.test(w$DT[ok], w$CB[ok], paired = TRUE)$p.value,
+                                     error = function(e) NA_real_) else NA_real_
+    data.frame(signature = s, n_pairs = sum(ok), mean_CB = mean(w$CB[ok]), mean_DT = mean(w$DT[ok]),
+               n_DT_higher = sum(w$DT[ok] > w$CB[ok]), p_paired_wilcoxon = p)
+  }))
+  write.csv(d,     file.path(outdir, "signature_score_sample_means.csv"), row.names = FALSE)
+  write.csv(stats, file.path(outdir, "signature_score_wilcoxon_DT_vs_CB.csv"), row.names = FALSE)
+  nice <- c(Epithelial_Luminal = "Luminal epithelial", AR_genes = "AR genes", NE_genes = "NE genes",
+            Epithelial_Basal = "Basal epithelial", Epithelial_Club = "Club epithelial",
+            Epithelial_Hillock = "Hillock epithelial")
+  lv <- intersect(names(nice), unique(d$signature))
+  lab <- function(x) factor(x, levels = lv, labels = nice[lv])
+  d     <- d %>% filter(signature %in% lv) %>% mutate(signature = lab(signature))
+  ann   <- d %>% group_by(signature) %>% summarise(y = max(mean_score), .groups = "drop") %>%
+    left_join(stats %>% filter(signature %in% lv) %>% mutate(signature = lab(signature)) %>%
+                mutate(p_lab = sprintf("p = %.3g\nDT higher in %d/%d", p_paired_wilcoxon, n_DT_higher, n_pairs)),
+              by = "signature")
+  pl <- ggplot(d, aes(category, mean_score, fill = category)) +
+    geom_boxplot(alpha = 0.6, outlier.shape = NA) +
+    geom_line(aes(group = sample), colour = "grey50", linewidth = 0.3) +
+    geom_point(size = 1.8) +
+    geom_text(data = ann, aes(x = 1.5, y = y, label = p_lab), inherit.aes = FALSE, size = 2.8, vjust = -0.2) +
+    facet_wrap(~ signature, scales = "free_y", ncol = 3) +
+    scale_fill_manual(values = c(CB = "steelblue", DT = "firebrick")) +
+    scale_x_discrete(labels = c(CB = "CB (pre)", DT = "DT (post)")) +
+    scale_y_continuous(expand = expansion(mult = c(0.05, 0.25))) +
+    labs(title = "Signature scores per sample, CB vs DT",
+         subtitle = wrap_to("Each point = mean module score of one sample (SpaNorm AddModuleScore); lines join CB and DT of the same sample; p = paired Wilcoxon, unadjusted", 8, 15),
+         x = NULL, y = "Mean module score per sample") +
+    theme_classic() + theme(legend.position = "none", strip.text = element_text(size = 9, face = "bold"),
+                            plot.title = element_text(size = 12), plot.subtitle = element_text(size = 8))
+  ggsave(file.path(png_dir, "5_boxplot_signature_scores_DT_vs_CB_paired.png"), pl, width = 8, height = 6, dpi = 200)
+  invisible(stats)
+}
+plot_signature_paired_boxplot(sig_score_df)
 
 message("\nDone. Results in: ", outdir)

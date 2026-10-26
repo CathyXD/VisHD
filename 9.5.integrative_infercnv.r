@@ -23,7 +23,7 @@ srt <- JoinLayers(srt, assay = "Spatial")
 cat("  ", ncol(srt), "cells x", nrow(srt), "genes\n")
 
 # ── InferCNV group: normal -> final_annotation; tumour -> "<slide>_<subclone>" ─
-is_tumour <- as.character(srt$final_annotation) == "Tumour"
+is_tumour <- grepl("^Tumour", as.character(srt$final_annotation))   # tumour cells are "Tumour <module group>"
 subclone  <- as.character(srt$subclone)
 subclone[is.na(subclone)] <- "unknown"
 srt$infercnv_group <- ifelse(is_tumour,
@@ -42,7 +42,7 @@ cat("\nAfter down-sampling to <=1000/group:", ncol(srt), "cells\n")
 print(table(srt$infercnv_group))
 
 # Normal annotation groups are the diploid reference.
-ref_clusters <- sort(unique(srt$infercnv_group[as.character(srt$final_annotation) != "Tumour"]))
+ref_clusters <- sort(unique(srt$infercnv_group[!grepl("^Tumour", as.character(srt$final_annotation))]))
 cat("\nReference (normal) groups:\n"); print(ref_clusters)
 
 annotations <- data.frame(

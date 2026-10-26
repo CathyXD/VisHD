@@ -139,7 +139,7 @@ arch_expr_enrich_DT <- arch_expr_enrich_DT[lengths(arch_expr_enrich_DT) > 10]
 
 arch_group_gene_DT <- sapply(unique(markers_DT$arch_group), function(arch) {
   markergene <- markers_DT %>%
-    filter(arch_group == arch, p_val_adj < 0.05, avg_log2FC > 0, pct.1 > 0.3) %>%
+    filter(arch_group == arch, p_val_adj < 0.05, avg_log2FC > 0, pct.1 > 0.1) %>%
     pull(gene)
   markergene
 })
@@ -182,7 +182,7 @@ arch_expr_enrich_CB <- arch_expr_enrich_CB[lengths(arch_expr_enrich_CB) > 10]
 
 arch_group_gene_CB <- sapply(unique(markers_CB$arch_group), function(arch) {
   markergene <- markers_CB %>%
-    filter(arch_group == arch, p_val_adj < 0.05, avg_log2FC > 0, pct.1 > 0.3) %>%
+    filter(arch_group == arch, p_val_adj < 0.05, avg_log2FC > 0, pct.1 > 0.1) %>%
     pull(gene)
   markergene
 })
@@ -259,7 +259,7 @@ analyse_modules <- function(mods,
                  dropped     = blocks[!keep]))
 }
 
-colfun <- colorRamp2(c(0, 0.5, 1), c("white", "gold", "red2"))
+colfun <- colorRamp2(c(0, 0.3, 1), c("royalblue", "white", "red2"))
 png(file.path(outdir, "overlap_heatmap_DEG.png"), width = 1400, height = 1200, res = 150)
 draw(Heatmap(DEGmat, name = "jaccard", col = colfun))
 dev.off()
@@ -646,16 +646,16 @@ ht_markers <- Heatmap(mat,
 
 p_dots <- as.ggplot(grid.grabExpr(draw(ht_markers)))
 
-fig <- (p_ribbon | p_dots) +
+fig <- ( p_dots| p_ribbon) +
   plot_layout(widths = c(1, 1.3)) +
   plot_annotation(tag_levels = "a") &
-  theme(plot.tag = element_text(face = "bold", size = 11))
+  theme(plot.tag = element_text(face = "bold", size = 18))
 
 ## 180 mm = Nature Communications double-column width.
 ggsave(file.path(outdir, "Fig_CB_vs_DT_modules.pdf"), fig,
-       width = 180, height = 150, units = "mm", device = cairo_pdf)
+       width = 18, height = 9,  device = cairo_pdf)
 ggsave(file.path(outdir, "Fig_CB_vs_DT_modules.png"), fig,
-       width = 180, height = 150, units = "mm", dpi = 400)
+       width = 400, height = 150, units = "mm", dpi = 400)
 
 
 dt_all  <- unique(unlist(mods[grep("DT", names(mods))]))
@@ -677,7 +677,7 @@ write.csv(merge_key, file.path(outdir, "merged_module_key.csv"), row.names = FAL
 print(lengths(merged))
 
 
-groupgene <- mods
+groupgene <- merged
 
 # # ── Second round: co-expression correlation filter ─────────────────────────────
 # # Correlate the (normalised) per-cell expression of every group gene within each
@@ -687,62 +687,64 @@ groupgene <- mods
 # # correlated across each other.
 # suppressPackageStartupMessages({ library(Seurat); library(SeuratObject) })
 
-# cor_cutoff   <- 0.02                             # min mean within-group correlation to keep
-# all_gg_genes <- unique(unlist(groupgene, use.names = FALSE))
+cor_cutoff   <- 0.02                             # min mean within-group correlation to keep
+all_gg_genes <- unique(unlist(groupgene, use.names = FALSE))
 
-# cor_list <- list()
-# for (s in samples) {
-#   srt_f <- file.path(base_dir, s, "tumour", "tumour_srt.qs2")
-#   if (!file.exists(srt_f)) next
-#   message("Correlating group genes for ", s, " ...")
-#   srt <- qs_read(srt_f)
-#   score_assay <- if ("SpaNorm" %in% Assays(srt)) "SpaNorm" else "Spatial"
-#   DefaultAssay(srt) <- score_assay
-#   if (score_assay == "Spatial") srt <- NormalizeData(srt, verbose = FALSE)
+cor_list <- list()
+for (s in samples) {
+  srt_f <- file.path(base_dir, s, "tumour", "tumour_srt.qs2")
+  if (!file.exists(srt_f)) next
+  message("Correlating group genes for ", s, " ...")
+  srt <- qs_read(srt_f)
+  score_assay <- if ("SpaNorm" %in% Assays(srt)) "SpaNorm" else "Spatial"
+  DefaultAssay(srt) <- score_assay
+  if (score_assay == "Spatial") srt <- NormalizeData(srt, verbose = FALSE)
 
-#   g <- intersect(all_gg_genes, rownames(srt))
-#   expr <- t(as.matrix(GetAssayData(srt, assay = score_assay, layer = "data")[g, , drop = FALSE]))
-#   cc <- suppressWarnings(cor(expr, method = "spearman"))   # NA cols where a gene has 0 variance
-#   cm <- matrix(NA_real_, length(all_gg_genes), length(all_gg_genes),
-#                dimnames = list(all_gg_genes, all_gg_genes))
-#   cm[rownames(cc), colnames(cc)] <- cc
-#   cor_list[[s]] <- cm
-#   rm(srt, expr, cc); gc()
-# }
+  g <- intersect(all_gg_genes, rownames(srt))
+  expr <- t(as.matrix(GetAssayData(srt, assay = score_assay, layer = "data")[g, , drop = FALSE]))
+  cc <- suppressWarnings(cor(expr, method = "spearman"))   # NA cols where a gene has 0 variance
+  cm <- matrix(NA_real_, length(all_gg_genes), length(all_gg_genes),
+               dimnames = list(all_gg_genes, all_gg_genes))
+  cm[rownames(cc), colnames(cc)] <- cc
+  cor_list[[s]] <- cm
+  rm(srt, expr, cc); gc()
+}
 
 # # average across samples, ignoring NA (gene absent / zero-variance in a sample)
-# cor_sum <- Reduce(`+`, lapply(cor_list, function(m) { m[is.na(m)] <- 0; m }))
-# cor_n   <- Reduce(`+`, lapply(cor_list, function(m) (!is.na(m)) * 1L))
-# cor_avg <- cor_sum / cor_n
-# cor_avg[cor_n == 0] <- NA
+cor_sum <- Reduce(`+`, lapply(cor_list, function(m) { m[is.na(m)] <- 0; m }))
+cor_n   <- Reduce(`+`, lapply(cor_list, function(m) (!is.na(m)) * 1L))
+cor_avg <- cor_sum / cor_n
+cor_avg[cor_n == 0] <- NA
 
-# # ── Heatmap helper: gene-gene correlation, ordered & annotated by group origin ──
-# plot_cor_heatmap <- function(gg, cmat, file, title) {
-#   gg  <- lapply(gg, function(x) intersect(x, rownames(cmat)))
-#   gg  <- gg[lengths(gg) > 0]
-#   ord <- unlist(gg, use.names = FALSE)
-#   gv  <- rep(names(gg), lengths(gg))
-#   ng  <- length(gg)
-#   cols <- setNames(
-#     if (ng <= 8) brewer.pal(max(3, ng), "Set2")[seq_len(ng)]
-#     else colorRampPalette(brewer.pal(8, "Set2"))(ng), names(gg))
-#   m <- cmat[ord, ord]
-#   m[is.na(m)] <- 0                       # NA (absent / zero-variance gene) → 0 so clustering works
-#   png(file, width = 1600, height = 1500, res = 150)
-#   ht <- draw(Heatmap(
-#     m, name = "Spearman r", column_title = title,
-#     col = colorRamp2(c(-1, 0, 0.5), c("steelblue", "white", "indianred")),
-#     show_row_names = FALSE, show_column_names = FALSE,
-#     top_annotation  = HeatmapAnnotation(group = gv, col = list(group = cols)),
-#     left_annotation = rowAnnotation(group = gv, col = list(group = cols))))
-#   dev.off()
-#   invisible(ht)
-# }
+# ── Heatmap helper: gene-gene correlation, ordered & annotated by group origin ──
+plot_cor_heatmap <- function(gg, cmat, file, title) {
+  gg  <- lapply(gg, function(x) intersect(x, rownames(cmat)))
+  gg  <- gg[lengths(gg) > 0]
+  ord <- unlist(gg, use.names = FALSE)
+  gv  <- rep(names(gg), lengths(gg))
+  ng  <- length(gg)
+  cols <- setNames(
+    if (ng <= 8) brewer.pal(max(3, ng), "Set2")[seq_len(ng)]
+    else colorRampPalette(brewer.pal(8, "Set2"))(ng), names(gg))
+  m <- cmat[ord, ord]
+  m[is.na(m)] <- 0                       # NA (absent / zero-variance gene) → 0 so clustering works
+  hc <- hclust(as.dist(1 - m), method = "average")
+  png(file, width = 1600, height = 1500, res = 150)
+  ht <- draw(Heatmap(
+    m, name = "Spearman r", column_title = title,
+    col = colorRamp2(c(-1, 0, 0.5), c("steelblue", "white", "indianred")),
+    cluster_rows = hc, cluster_columns = hc,
+    show_row_names = FALSE, show_column_names = FALSE,
+    top_annotation  = HeatmapAnnotation(group = gv, col = list(group = cols)),
+    left_annotation = rowAnnotation(group = gv, col = list(group = cols))))
+  dev.off()
+  invisible(ht)
+}
 
 # # BEFORE: original groups / genes (cross-sample average)
-# ht_bf <- plot_cor_heatmap(groupgene, cor_avg,
-#                  file.path(outdir, "groupgene_correlation_before.png"),
-#                  "Group-gene correlation (before filtering)")
+ht_bf <- plot_cor_heatmap(groupgene, cor_avg,
+                 file.path(outdir, "groupgene_correlation_before.png"),
+                 "Group-gene correlation (before filtering)")
 
 # # per-sample correlation heatmaps (original groups / genes)
 # persample_dir <- file.path(outdir, "correlation_per_sample")
@@ -930,12 +932,8 @@ for (s in samples) {
                                 colnames(res_e@result))
           write.csv(res_e@result[, enr_cols, drop = FALSE],
                     file.path(s_dir, sprintf("enrich_%s_%s.csv", grp, nm)), row.names = FALSE)
-          sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-          if (sig_n == 0) next                        # only visualise significant enrichment
-          ggsave(file.path(s_dir, sprintf("GSEA_%s_%s.pdf", grp, nm)),
-                 pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e),
-                 width = 6, height = 10)
         }
+        pathwayenrich_dotplot(enr, file.path(s_dir, sprintf("GSEA_%s_dotplot.pdf", grp)))  # significant sets only
       }
     }
   }

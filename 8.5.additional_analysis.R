@@ -255,6 +255,22 @@ if (has_category) {
          box_pair, width = 6, height = 5, dpi = 400)
 }
 
+# ── 3c. Cell count per cell type: boxplot over slide x category samples ───────
+# BEGIN_3C
+if (has_category) {
+  box_n <- ggplot(comp, aes(x = reorder(final_annotation, -n, FUN = median), y = n)) +
+    geom_boxplot(outlier.shape = NA) +
+    geom_jitter(aes(color = slide, shape = cat2), width = 0.15, size = 2, alpha = 0.8) +
+    scale_color_manual(values = as.vector(polychrome())) +
+    labs(x = NULL, y = "Cell count (per slide x category)", shape = "Category",
+         title = "Cell count of each final annotation") +
+    theme_minimal(base_size = 12) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  ggsave(file.path(viz_dir, "3c_final_annotation_count_boxplot.png"),
+         box_n, width = 8, height = 5, dpi = 400)
+}
+# END_3C
+
 # ── 4. Meta-program module scores (FeaturePlot per program, per cell-type) ────
 meta_xlsx <- path.expand("~/VisHD/public_signature/meta_programs_2025-01-29.xlsx")
 sheetname <- setdiff(excel_sheets(meta_xlsx), "Malignant")

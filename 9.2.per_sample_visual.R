@@ -72,15 +72,15 @@ epi_markers <- list(
 meta_xlsx     <- "~/VisHD/public_signature/meta_programs_2025-01-29.xlsx"
 sheetname     <- excel_sheets(meta_xlsx)
 
-# groupgene: named list of the 3 curated tumour signatures (G1/G2/G3), each a
-# character vector of gene symbols (from 6.3.archetype_module_Jaccard.r)
+# groupgene: named list of the curated tumour signatures (CB-1/CB-2/DT-1..DT-5),
+# each a character vector of gene symbols (from 6.3.archetype_module_Jaccard.r)
 groupgene <- readRDS("~/VisHD/6.3.archetype_module_Jaccard/groupgene.Rds")
 
 # ── groupgene signature expression, aggregated across all samples ────────────
 # Per sample: average SpaNorm expression per signature gene within each
 # final_annotation group (tumour cells only). aggregate_signature_heatmap()
 # then combines every sample's matrix into a single heatmap so the same group
-# (e.g. G1) can be compared side-by-side across samples.
+# (e.g. DT-1) can be compared side-by-side across samples.
 signature_group_avg <- function(srt, groupgene, annot_col = "final_annotation",
                                 assay = "SpaNorm") {
   if ("compartment" %in% colnames(srt@meta.data))
@@ -215,7 +215,7 @@ Imagescore_meta_programs <- function(obj, sheetname, meta_cols, out_dir) {
 # 9.1.per_sample_tumour_normal.R) so colours match every other cross-sample
 # module_anno figure regardless of how many groupdeg groups/combos exist.
 groupdeg_labs <- names(readRDS(paste0("~/VisHD/6.3.archetype_module_Jaccard/",
-                           "group_DEG_enrichment/cross_sample_summary/groupdeg.rds")))
+                           "clean_groupgene/groupgene_clean.Rds")))
 group_combos  <- unlist(lapply(seq_along(groupdeg_labs), function(k)
   combn(groupdeg_labs, k, FUN = function(x) paste(x, collapse = "/"))))
 group_pal <- c(Neg = "lightblue",
@@ -231,6 +231,14 @@ build_mg_pal <- function(levs) {
   pal["Normal"] <- "lightpink"
   pal
 }
+# Simplified module grouping: keep single-module labels + Neg/Normal/Unscored
+# as-is, collapse every multi-module combo (contains "/") to "Transition".
+simplify_module_group <- function(x) {
+  x <- as.character(x)
+  ifelse(is.na(x), NA_character_, ifelse(grepl("/", x, fixed = TRUE), "Transition", x))
+}
+mg_pal_simple <- c(group_pal[intersect(c("Neg", groupdeg_labs), names(group_pal))],
+                    Transition = "grey40", Normal = "lightpink", Unscored = "grey70")
 get_centroids <- function(srt) {
   coords <- tryCatch(GetTissueCoordinates(srt, which = "centroids"), error = function(e) NULL)
   if (is.null(coords)) return(data.frame(x_centroid = NA_real_, y_centroid = NA_real_))
@@ -261,6 +269,7 @@ for (arg in 1:8){
   srt <- qs_read("tumour_normal_anno_srt.qs2")
   srt <- AddModuleScore_UCell(srt, features = list(heat.shock_mod), name = "_heat_shock_mod", slot = "data", assay = "SpaNorm")
   srt <- AddModuleScore_UCell(srt, features = epi_markers, name = "_epi", slot = "data", assay = "SpaNorm")
+  srt$module_simple <- simplify_module_group(srt$module_anno)
 
   # ── Per-sample output folder (point 1: sample-per-folder under 9.2) ────────
   sample_dir  <- file.path(per_sample_root, i)
@@ -269,10 +278,11 @@ for (arg in 1:8){
   heatmap_dir <- file.path(sample_dir, "heatmap")
   for (d in c(spatial_dir, dim_dir, heatmap_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 
-  avg_expr_list[[i]] <- signature_group_avg(srt, groupgene)
+  avg_expr_list[[i]] <- signature_group_avg(srt, groupgene, annot_col = "module_simple")
 
   arch_mod_cols <- grep("_arch", colnames(srt@meta.data), value = TRUE)
-  mod_score_cols<- grep("_gd", colnames(srt@meta.data), value = TRUE)
+  mod_score_cols<- grep("_gd_UCell$", colnames(srt@meta.data), value = TRUE)
+  mod_pos_cols  <- grep("_gd_UCell_pos$", colnames(srt@meta.data), value = TRUE)
   gs23_cols <-  grep("_gs23", colnames(srt@meta.data), value = TRUE)
   meta_cols <-  grep("_meta", colnames(srt@meta.data), value = TRUE)
   tn_cols <- c("tumour_score_UCell", "normal_score_UCell")
@@ -288,16 +298,19 @@ for (arg in 1:8){
   centroids <- get_centroids(srt)
 
   agg_df <- data.frame(
-    slide       = i,
-    compartment = as.character(srt$compartment),
-    module_anno = as.character(srt$module_anno),
-    category    = as.character(srt$category),
-    subclone    = as.character(srt$subclone)
+    slide         = i,
+    compartment   = as.character(srt$compartment),
+    module_anno   = as.character(srt$module_anno),
+    module_simple = as.character(srt$module_simple),
+    category      = as.character(srt$category),
+    subclone      = as.character(srt$subclone)
   )
   agg_df[c("umap1", "umap2")]           <- emb_umap
   agg_df[c("pumap1", "pumap2")]         <- emb_pumap
   agg_df[c("x_centroid", "y_centroid")] <- centroids
   for (mc in arch_mod_cols) agg_df[[sub("_arch_UCell$", "", mc)]] <- srt@meta.data[[mc]]
+  for (mc in mod_score_cols) agg_df[[mc]] <- srt@meta.data[[mc]]
+  for (mc in mod_pos_cols)   agg_df[[mc]] <- as.character(srt@meta.data[[mc]])
   agg_long_list[[i]] <- agg_df
 
   # ── Point 5: save ALL per-cell metadata + cell coordinates for this sample ──
@@ -352,7 +365,24 @@ for (arg in 1:8){
 
   # ── Point 2: every gene-set panel split into one file per feature ──────────
   ifp_save(srt, feats = arch_mod_cols,  outdir = file.path(spatial_dir, "archetype_modules"),   cells_highlight = tumour_cells)
-  ifp_save(srt, feats = mod_score_cols, outdir = file.path(spatial_dir, "G123_scores"),         cells_highlight = tumour_cells)
+
+  # groupdeg module scores + positivity, each aggregated into a single combined
+  # plot (nrow = 2) instead of one file per module.
+  if (length(mod_score_cols) > 0) {
+    ncol_mod <- ceiling(length(mod_score_cols) / 2)
+    p_mod_score <- dark_feature_plot(srt, features = mod_score_cols, ncol = ncol_mod,
+                                     cells_highlight = tumour_cells)
+    ggsave(file.path(spatial_dir, "module_scores_combined.png"), p_mod_score,
+           width = ncol_mod * 4, height = 2 * 3.5, dpi = 300, limitsize = FALSE)
+  }
+  if (length(mod_pos_cols) > 0) {
+    ncol_pos <- ceiling(length(mod_pos_cols) / 2)
+    p_mod_pos <- dark_dim_plot(srt, group.by = mod_pos_cols, ncol = ncol_pos,
+                               cols = c(neg = "grey30", pos = "firebrick"))
+    ggsave(file.path(spatial_dir, "module_positivity_combined.png"), p_mod_pos,
+           width = ncol_pos * 4, height = 2 * 3.5, dpi = 300, limitsize = FALSE)
+  }
+
   ifp_save(srt, feats = gs23_cols,      outdir = file.path(spatial_dir, "genesets2023"))
   ifp_save(srt, feats = tn_cols,        outdir = file.path(spatial_dir, "tumour_normal_scores"))
   Imagescore_meta_programs(srt, sheetname = sheetname, meta_cols = meta_cols, out_dir = file.path(spatial_dir, "meta_programs"))
@@ -386,17 +416,23 @@ aggregate_signature_heatmap(avg_expr_list, groupgene,
 
 agg_big_df <- do.call(rbind, agg_long_list)
 slide_levels <- names(agg_long_list)
-agg_big_df$slide       <- factor(agg_big_df$slide, levels = slide_levels)
-agg_big_df$compartment <- factor(agg_big_df$compartment)
-agg_big_df$module_anno <- factor(agg_big_df$module_anno)
-agg_big_df$category    <- factor(agg_big_df$category)
-agg_big_df$subclone    <- factor(agg_big_df$subclone)
+agg_big_df$slide         <- factor(agg_big_df$slide, levels = slide_levels)
+agg_big_df$compartment   <- factor(agg_big_df$compartment)
+agg_big_df$module_anno   <- factor(agg_big_df$module_anno)
+agg_big_df$module_simple <- factor(agg_big_df$module_simple)
+agg_big_df$category      <- factor(agg_big_df$category)
+agg_big_df$subclone      <- factor(agg_big_df$subclone)
 write.csv(agg_big_df, file.path(agg_tbl_dir, "per_cell_long.csv"), row.names = FALSE)
 
 n_slides <- length(slide_levels)
 ncf      <- min(4, n_slides)
 nr       <- ceiling(n_slides / ncf)
 mg_pal <- build_mg_pal(levels(agg_big_df$module_anno))
+
+# groupdeg score/positivity column groups, reused by the spatial + modules sections
+gd_score_cols <- grep("_gd_UCell$",     names(agg_big_df), value = TRUE)
+gd_pos_cols   <- grep("_gd_UCell_pos$", names(agg_big_df), value = TRUE)
+gd_labs       <- sub("_gd_UCell$", "", gd_score_cols)
 
 # One file per (reduction x colour variable) — no patchwork stacking.
 save_agg_scatter <- function(xcol, ycol, colour_var, pal, title, file) {
@@ -430,23 +466,90 @@ save_agg_scatter("pumap1", "pumap2", "category", NULL, "Pearson UMAP — categor
 save_agg_scatter("pumap1", "pumap2", "subclone", subclone_pal, "Pearson UMAP — subclone",
                  file.path(agg_umap_dir, "pearson_subclone_by_slide.png"))
 
+# Cell composition per slide x category: Normal cells as "Normal", tumour cells
+# as their subclone; proportions sum to 1 within each slide x category panel.
+comp_pal <- c(Normal = "lightgrey", "1" = "blue", "2" = "red")
+comp_df <- agg_big_df %>%
+  dplyr::filter(!is.na(category), !is.na(subclone)) %>%
+  dplyr::mutate(group = factor(ifelse(compartment == "Normal", "Normal", as.character(subclone)),
+                               levels = names(comp_pal))) %>%
+  dplyr::filter(!is.na(group)) %>%
+  dplyr::count(slide, category, group, .drop = FALSE) %>%
+  dplyr::group_by(slide, category) %>%
+  dplyr::mutate(n_total = sum(n), prop = ifelse(n_total > 0, n / n_total, NA_real_)) %>%
+  dplyr::ungroup() %>%
+  dplyr::filter(n_total > 0)
+write.csv(comp_df, file.path(agg_tbl_dir, "cell_composition_slide_category.csv"), row.names = FALSE)
+n_cat <- nlevels(agg_big_df$category)
+p_comp <- ggplot(comp_df, aes(group, prop, fill = group)) +
+  geom_col(width = 0.8) +
+  geom_text(aes(label = n), vjust = -0.3, size = 2) +
+  facet_grid(category ~ slide) +
+  scale_fill_manual(values = comp_pal, name = "Group") +
+  scale_y_continuous(limits = c(0, 1.08), breaks = c(0, 0.5, 1)) +
+  labs(title = "Cell composition — Normal vs tumour subclone",
+       x = NULL, y = "Proportion of cells (within slide x category)") +
+  theme_bw(base_size = 8) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+ggsave(file.path(agg_umap_dir, "cell_composition_barplot_by_slide_category.png"), p_comp,
+       width = n_slides * 1.6 + 1.5, height = n_cat * 1.8 + 1, dpi = 300, limitsize = FALSE)
+
 # ── Spatial (tissue centroid) compartment/module group, faceted by slide ───
 d_sp <- agg_big_df[!is.na(agg_big_df$x_centroid), ]
 if (nrow(d_sp) > 0) {
+  # One ggplot per slide (each with its own coord_fixed()), combined via patchwork —
+  # facet_wrap(scales="free") + coord_fixed() is rejected by this ggplot2 version.
   save_agg_scatter_sp <- function(colour_var, pal, title, file) {
-    p <- ggplot(d_sp, aes(x_centroid, y_centroid, colour = .data[[colour_var]])) +
-      geom_point(size = 0.2) +
-      facet_wrap(~ slide, ncol = ncf, scales = "free") +
-      coord_fixed() + scale_y_reverse() +
-      labs(title = title) +
-      theme_bw(base_size = 8)
-    if (!is.null(pal)) p <- p + scale_colour_manual(values = pal, name = colour_var)
+    plots <- lapply(slide_levels, function(s) {
+      d <- d_sp[d_sp$slide == s, ]
+      pp <- ggplot(d, aes(x_centroid, y_centroid, colour = .data[[colour_var]])) +
+        geom_point(size = 0.2) +
+        coord_fixed() + scale_y_reverse() +
+        labs(title = s) +
+        theme_bw(base_size = 8)
+      if (!is.null(pal)) pp <- pp + scale_colour_manual(values = pal, name = colour_var)
+      pp
+    })
+    p <- patchwork::wrap_plots(plots, ncol = ncf) +
+      patchwork::plot_layout(guides = "collect") +
+      patchwork::plot_annotation(title = title)
+    ggsave(file, p, width = ncf * 3.2, height = nr * 3.2, dpi = 300, limitsize = FALSE)
+  }
+  # Continuous variant (groupdeg UCell scores) — same per-slide grid, gradient2 fill.
+  save_agg_scatter_sp_continuous <- function(valcol, title, file) {
+    mid <- mean(range(d_sp[[valcol]], na.rm = TRUE))
+    plots <- lapply(slide_levels, function(s) {
+      d <- d_sp[d_sp$slide == s, ]
+      ggplot(d, aes(x_centroid, y_centroid, colour = .data[[valcol]])) +
+        geom_point(size = 0.2) +
+        coord_fixed() + scale_y_reverse() +
+        scale_colour_gradient2(low = "steelblue", mid = "white", high = "indianred",
+                               midpoint = mid, name = "score") +
+        labs(title = s) +
+        theme_bw(base_size = 8)
+    })
+    p <- patchwork::wrap_plots(plots, ncol = ncf) +
+      patchwork::plot_layout(guides = "collect") +
+      patchwork::plot_annotation(title = title)
     ggsave(file, p, width = ncf * 3.2, height = nr * 3.2, dpi = 300, limitsize = FALSE)
   }
   save_agg_scatter_sp("compartment", NULL, "Tissue centroids — compartment",
                       file.path(agg_spa_dir, "spatial_compartment_by_slide.png"))
-  save_agg_scatter_sp("module_anno", mg_pal, "Tissue centroids — module group",
+  save_agg_scatter_sp("module_simple", mg_pal_simple, "Tissue centroids — module group (simplified)",
                       file.path(agg_spa_dir, "spatial_module_by_slide.png"))
+
+  # Per-module groupdeg score / positivity, one pair of files per module, 8-slide grid each.
+  for (lab in gd_labs) {
+    score_col <- paste0(lab, "_gd_UCell")
+    pos_col   <- paste0(lab, "_gd_UCell_pos")
+    if (score_col %in% names(d_sp))
+      save_agg_scatter_sp_continuous(score_col, sprintf("Tissue centroids — %s score", lab),
+                                      file.path(agg_spa_dir, sprintf("spatial_%s_gd_UCell_by_slide.png", lab)))
+    if (pos_col %in% names(d_sp))
+      save_agg_scatter_sp(pos_col, c(neg = "grey80", pos = "firebrick"),
+                          sprintf("Tissue centroids — %s positivity", lab),
+                          file.path(agg_spa_dir, sprintf("spatial_%s_gd_UCell_pos_by_slide.png", lab)))
+  }
 } else {
   message("No tissue centroids recovered for any slide — skipping spatial plot")
 }
@@ -460,30 +563,39 @@ ggsave(file.path(agg_spa_dir, "ImageDimPlot_subclone_by_slide.png"),
        patchwork::wrap_plots(agg_idp_sub_list, ncol = ncf),
        width = ncf * 4.5, height = nr * 3.5, dpi = 200, limitsize = FALSE)
 
-# ── Archetype module scores, facet_grid(module ~ slide) ─────────────────────
+# ── Archetype + groupdeg module scores, facet_grid(module ~ slide) ──────────
 module_names <- setdiff(names(agg_long_list[[1]]),
-  c("slide","compartment","module_anno","category","subclone",
-    "umap1","umap2","pumap1","pumap2","x_centroid","y_centroid"))
+  c("slide","compartment","module_anno","module_simple","category","subclone",
+    "umap1","umap2","pumap1","pumap2","x_centroid","y_centroid",
+    gd_score_cols, gd_pos_cols))
+make_module_grid <- function(xcol, ycol, title, value_cols, labels = value_cols) {
+  d <- agg_big_df[!is.na(agg_big_df[[xcol]]), c("slide", xcol, ycol, value_cols)]
+  d_long <- d %>%
+    pivot_longer(cols = all_of(value_cols), names_to = "module", values_to = "score") %>%
+    mutate(module = factor(labels[match(module, value_cols)], levels = labels))
+  ggplot(d_long, aes(.data[[xcol]], .data[[ycol]], colour = score)) +
+    geom_point(size = 0.25) +
+    facet_grid(module ~ slide, scales = "free") +
+    scale_colour_gradient2(low = "steelblue", mid = "white", high = "indianred",
+                           midpoint = 0, name = "score") +
+    labs(title = title, x = "UMAP_1", y = "UMAP_2") +
+    theme_bw(base_size = 7)
+}
 if (length(module_names) > 0) {
-  make_module_grid <- function(xcol, ycol, title) {
-    d <- agg_big_df[!is.na(agg_big_df[[xcol]]), c("slide", xcol, ycol, module_names)]
-    d_long <- d %>%
-      pivot_longer(cols = all_of(module_names), names_to = "module", values_to = "score") %>%
-      mutate(module = factor(module, levels = module_names))
-    ggplot(d_long, aes(.data[[xcol]], .data[[ycol]], colour = score)) +
-      geom_point(size = 0.25) +
-      facet_grid(module ~ slide, scales = "free") +
-      scale_colour_gradient2(low = "steelblue", mid = "white", high = "indianred",
-                             midpoint = 0, name = "score") +
-      labs(title = title, x = "UMAP_1", y = "UMAP_2") +
-      theme_bw(base_size = 7)
-  }
   ggsave(file.path(agg_mod_dir, "archetype_module_umap_by_slide.png"),
-         make_module_grid("umap1", "umap2", "Archetype modules — SpaNorm UMAP"),
+         make_module_grid("umap1", "umap2", "Archetype modules — SpaNorm UMAP", module_names),
          width = n_slides * 2.2, height = length(module_names) * 2, dpi = 300, limitsize = FALSE)
   ggsave(file.path(agg_mod_dir, "archetype_module_pearsonumap_by_slide.png"),
-         make_module_grid("pumap1", "pumap2", "Archetype modules — Pearson UMAP"),
+         make_module_grid("pumap1", "pumap2", "Archetype modules — Pearson UMAP", module_names),
          width = n_slides * 2.2, height = length(module_names) * 2, dpi = 300, limitsize = FALSE)
+}
+if (length(gd_score_cols) > 0) {
+  ggsave(file.path(agg_mod_dir, "groupdeg_module_umap_by_slide.png"),
+         make_module_grid("umap1", "umap2", "groupdeg modules — SpaNorm UMAP", gd_score_cols, gd_labs),
+         width = n_slides * 2.2, height = length(gd_score_cols) * 2, dpi = 300, limitsize = FALSE)
+  ggsave(file.path(agg_mod_dir, "groupdeg_module_pearsonumap_by_slide.png"),
+         make_module_grid("pumap1", "pumap2", "groupdeg modules — Pearson UMAP", gd_score_cols, gd_labs),
+         width = n_slides * 2.2, height = length(gd_score_cols) * 2, dpi = 300, limitsize = FALSE)
 }
 
 # ── Top-DEG heatmap across slides (BANKSY clusters, per-sample) ────────────
@@ -502,7 +614,7 @@ if (length(agg_deg_list) == 0) {
 
   ht <- ComplexHeatmap::Heatmap(
     deg_mat, name = "avg_log2FC", na_col = "grey95",
-    cluster_columns = FALSE,
+    cluster_rows = FALSE, cluster_columns = FALSE,
     row_names_gp = grid::gpar(fontsize = 7),
     column_title = "Top per-sample DEGs (own BANKSY clustering) x slide"
   )

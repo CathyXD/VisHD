@@ -65,7 +65,7 @@ cran_pkgs <- c(
   "latticeExtra", "paletteer", "palr", "pals", "prismatic", "ragg",
   "scatterpie", "scico", "systemfonts", "textshaping", "tweenr", "xgboost",
   # spatial
-  "classInt", "s2", "sf", "units", "wk",
+  "alphahull", "classInt", "s2", "sf", "units", "wk",
   # scRNA / spatial biology
   "aplot", "babelgene", "brew", "ggtangle", "gson", "leidenAlg",
   "msigdbr", "MuDataSeurat", "RApiSerialize", "RcppHungarian",
@@ -99,7 +99,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 bioc_pkgs <- c(
   "aroma.light", "clusterProfiler", "DOSE", "EDASeq", "enrichplot",
   "fgsea", "genefilter", "GO.db", "GOSemSim", "ggtree", "hwriter",
-  "qvalue", "RUVSeq", "ShortRead", "treeio"
+  "qvalue", "RUVSeq", "ShortRead", "treeio", "Statial"
 )
 
 have <- rownames(installed.packages(lib.loc = lib))

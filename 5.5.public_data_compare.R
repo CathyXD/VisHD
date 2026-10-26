@@ -236,14 +236,7 @@ if (nrow(sig_df) > 0) {
   })
   saveRDS(enrich_list, file.path(outdir, "enrich_Post_vs_Pre.Rds"))
 
-  for (nm in names(enrich_list)) {
-    res_e <- enrich_list[[nm]]
-    if (is.null(res_e) || nrow(res_e@result) == 0) next
-    sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-    if (sig_n == 0) next
-    p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-    ggsave(file.path(png_dir, paste0("5_GSEA_", nm, ".pdf")), p_e, width = 6, height = 10)
-  }
+  pathwayenrich_dotplot(enrich_list, file.path(png_dir, "5_GSEA_dotplot.pdf"))
   cat("Enrichment done\n")
 } else {
   cat("No significant DEGs — skipping enrichment\n")
@@ -265,14 +258,7 @@ enrich_list_all <- lapply(gsea_sets, function(gs) {
 })
 saveRDS(enrich_list_all, file.path(outdir, "enrich_Post_vs_Pre_allgenes.Rds"))
 
-for (nm in names(enrich_list_all)) {
-  res_e <- enrich_list_all[[nm]]
-  if (is.null(res_e) || nrow(res_e@result) == 0) next
-  sig_n <- sum(res_e@result$p.adjust < 0.05, na.rm = TRUE)
-  if (sig_n == 0) next
-  p_e <- pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = res_e)
-  ggsave(file.path(png_dir, paste0("5b_GSEA_allDEGs_", nm, ".pdf")), p_e, width = 6, height = 10)
-}
+pathwayenrich_dotplot(enrich_list_all, file.path(png_dir, "5b_GSEA_allDEGs_dotplot.pdf"))
 cat("Enrichment (all genes, no p-value filter) done\n")
 
 # ── 7. Summary ────────────────────────────────────────────────────────────────

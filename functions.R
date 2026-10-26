@@ -485,6 +485,45 @@ pathwayenrich_plot <- function(top_n, gsea_result, pvalue_show= F, plot = c("enr
   }
 }
 
+# Dot plot of GSEA results from a named list of gseaResult objects (one per gene set
+# collection), faceted by collection. x = NES, size = setSize, colour = p.adjust.
+# Keeps the top_n most significant pathways (p.adjust < padj_cut) per collection.
+pathwayenrich_dotplot <- function(enrich_list, out_file, top_n = 10, padj_cut = 0.05,
+                                  width = 8, wrap = 45) {
+  require(ggplot2)
+  df <- dplyr::bind_rows(lapply(names(enrich_list), function(nm) {
+    res <- enrich_list[[nm]]
+    if (is.null(res) || nrow(res@result) == 0) return(NULL)
+    r <- res@result[!is.na(res@result$p.adjust) & res@result$p.adjust < padj_cut, , drop = FALSE]
+    if (nrow(r) == 0) return(NULL)
+    r <- r[order(r$p.adjust), , drop = FALSE]
+    r <- r[seq_len(min(top_n, nrow(r))), , drop = FALSE]
+    data.frame(geneset = nm, ID = r$ID, NES = r$NES, setSize = r$setSize,
+               p.adjust = r$p.adjust, stringsAsFactors = FALSE)
+  }))
+  if (is.null(df) || nrow(df) == 0) return(invisible(NULL))
+  df$geneset <- factor(df$geneset, levels = names(enrich_list))
+  df$label   <- stringr::str_wrap(gsub("_", " ", df$ID), wrap)
+  df         <- df[order(df$geneset, df$NES), ]
+  # key = geneset||label so identical pathway names in different sets stay separate
+  df$y <- factor(paste(df$geneset, df$label, sep = "||"),
+                 levels = paste(df$geneset, df$label, sep = "||"))
+  p <- ggplot(df, aes(NES, y, size = setSize, colour = p.adjust)) +
+    geom_vline(xintercept = 0, linetype = "dashed", colour = "grey60") +
+    geom_point() +
+    scale_y_discrete(labels = function(x) sub("^.*\\|\\|", "", x)) +
+    scale_colour_gradient(low = "firebrick", high = "steelblue", name = "adj p") +
+    facet_grid(geneset ~ ., scales = "free_y", space = "free_y", drop = TRUE) +
+    labs(x = "NES", y = NULL, title = "GSEA enrichment") +
+    theme_bw(base_size = 10) +
+    theme(strip.text.y = element_text(angle = 0, face = "bold"),
+          panel.grid.minor = element_blank())
+  ggsave(out_file, p, width = width,
+         height = max(4, 0.3 * nrow(df) + 1.5 * nlevels(droplevels(df$geneset))),
+         limitsize = FALSE)
+  invisible(p)
+}
+
 binarise_expression <- function(expr,
                                 ref_cells  = NULL,
                                 z_thresh   = 2,
@@ -900,7 +939,113 @@ dark_feature_plot <- function(srt, features, assay = "SpaNorm", layer = "data",
     theme(plot.background = element_rect(fill = bg_color, colour = bg_color))
 }
 
+dark_dim_plot <- function(srt, group.by, assay = NULL, image = NULL,
+                           cells_highlight = NULL,
+                           pt_size = 0.3, shape = 16,
+                           cols = NULL, palette = "Accent",
+                           bg_color = "black",
+                           highlight_color = "red",
+                           ncol = NULL, legend = TRUE,
+                           title_wrap_width = 10, base_title_size = 12,
+                           wrapped_title_size = 8) {
+  require(Seurat)
+  require(ggplot2)
+  require(patchwork)
+  require(RColorBrewer)
 
+  # ── 1. Tissue coordinates, aligned to srt cell order by barcode ──────────
+  coords <- tryCatch(
+    Seurat::GetTissueCoordinates(srt, image = image, which = "centroids"),
+    error = function(e) {
+      if (all(c("x_centroid", "y_centroid") %in% colnames(srt@meta.data))) {
+        data.frame(cell = colnames(srt), x = srt$x_centroid, y = srt$y_centroid,
+                   stringsAsFactors = FALSE)
+      } else {
+        stop("dark_dim_plot: no FOV/image on `srt` and no x_centroid/",
+             "y_centroid meta.data columns to fall back on.")
+      }
+    }
+  )
+  id_col <- intersect(c("cell", "barcode", "id"), names(coords))
+  if (length(id_col) == 0)
+    stop("dark_dim_plot: coordinates table has no cell/barcode column.")
+  idx <- match(colnames(srt), coords[[id_col[1]]])
+  if (anyNA(idx))
+    stop(sprintf("dark_dim_plot: %d cells have no matching coordinate row.",
+                 sum(is.na(idx))))
+  coords <- coords[idx, ]
+
+  # ── 2. Grouping values — meta.data column(s), or active Idents ───────────
+  meta_cols <- colnames(srt@meta.data)
+  get_group_values <- function(g) {
+    if (identical(g, "ident")) return(as.character(Seurat::Idents(srt)))
+    if (g %in% meta_cols) return(as.character(srt@meta.data[[g]]))
+    NULL
+  }
+  group.by <- group.by[vapply(group.by, function(g) !is.null(get_group_values(g)), logical(1))]
+  if (length(group.by) == 0)
+    stop("dark_dim_plot: none of `group.by` found in meta.data (or \"ident\").")
+
+  dark_theme <- theme_void() +
+    theme(
+      plot.background   = element_rect(fill = bg_color, colour = bg_color),
+      panel.background  = element_rect(fill = bg_color, colour = bg_color),
+      legend.background = element_rect(fill = bg_color, colour = NA),
+      legend.key        = element_rect(fill = bg_color, colour = NA),
+      legend.text       = element_text(colour = "white"),
+      legend.title      = element_text(colour = "white"),
+      plot.title        = element_text(colour = "white", hjust = 0.5, face = "bold")
+    )
+
+  # ── 3. Highlight mask — mirrors Seurat's CellHighlight behaviour ─────────
+  highlighted <- if (is.null(cells_highlight)) rep(TRUE, ncol(srt)) else colnames(srt) %in% cells_highlight
+
+  plots <- lapply(group.by, function(g) {
+    grp <- get_group_values(g)
+    df <- data.frame(x = coords$x, y = coords$y, grp = grp, highlighted = highlighted,
+                      stringsAsFactors = FALSE)
+
+    df_bg <- df[!df$highlighted, ]
+    df_hl <- df[df$highlighted, ]
+
+    wrapped   <- nchar(g) > title_wrap_width
+    title_txt <- if (wrapped) paste(strwrap(g, width = title_wrap_width), collapse = "\n") else g
+    title_sz  <- if (wrapped) wrapped_title_size else base_title_size
+
+    p <- ggplot()
+    if (nrow(df_bg) > 0) {
+      p <- p + geom_point(data = df_bg, aes(x, y), colour = "darkgrey",
+                          size = pt_size, shape = shape)
+    }
+
+    if (!is.null(cells_highlight)) {
+      # Highlight mode: flat colour for the highlighted set, no group legend
+      p <- p + geom_point(data = df_hl, aes(x, y), colour = highlight_color,
+                          size = pt_size, shape = shape)
+    } else {
+      # Normal mode: colour by group level — manual `cols` wins if supplied,
+      # otherwise fall back to the requested Brewer `palette` (default "Accent")
+      df_hl$grp <- factor(df_hl$grp)
+      p <- p +
+        geom_point(data = df_hl, aes(x, y, colour = grp), size = pt_size, shape = shape) +
+        (if (!is.null(cols)) scale_colour_manual(values = cols, name = g)
+         else scale_colour_brewer(palette = palette, name = g)) +
+        guides(colour = guide_legend(override.aes = list(size = 3)))
+    }
+
+    p +
+      scale_y_reverse() +
+      coord_fixed() +
+      dark_theme +
+      theme(plot.title = element_text(size = title_sz),
+            legend.position = if (legend) "right" else "none") +
+      ggtitle(title_txt)
+  })
+  names(plots) <- group.by
+
+  patchwork::wrap_plots(plots, ncol = ncol) &
+    theme(plot.background = element_rect(fill = bg_color, colour = bg_color))
+}
 
 srt2anndata <- function(srt,
                         count_assay = "Spatial",

@@ -24,6 +24,11 @@
 # in one slide is unrelated to "1" in another, so their shared-axis heatmaps and
 # cross-sample boxplots are NOT biologically aligned (included by request).
 #
+# barplot_gd_module_by_positivity.csv (from 9.1) is also picked up here: group_var
+# = "gd_module" (the 6 groupdeg modules), fill_var = "positivity" (pos/neg, Tumour
+# cells only) — gives the same 5 output types for comparing per-module positivity
+# proportions across samples/modules.
+#
 #   Rscript 9.3.aggreate_cell_composition_analysis.R
 
 suppressPackageStartupMessages({
@@ -66,7 +71,7 @@ make_pal <- function(levs) {
 # ── Fill palettes derived generically from groupdeg names (mirrors
 # 9.1.per_sample_tumour_normal.R) — module-group colours (module_anno fill).
 groupdeg_labs <- names(readRDS(paste0("~/VisHD/6.3.archetype_module_Jaccard/",
-                           "group_DEG_enrichment/cross_sample_summary/groupdeg.rds")))
+                           "clean_groupgene/groupgene_clean.Rds")))
 group_combos  <- unlist(lapply(seq_along(groupdeg_labs), function(k)
   combn(groupdeg_labs, k, FUN = function(x) paste(x, collapse = "/"))))
 group_pal <- c(Neg = "lightblue",
@@ -120,9 +125,30 @@ paths  <- system("realpath ~/VisHD/LUT-245-*/", intern = TRUE)
 slides <- basename(paths)
 cat("Slides:", paste(slides, collapse = ", "), "\n")
 
+# ── 0. New annotation "subclone_anno": every Normal cell -> "Normal", Tumour
+# cells -> their subclone ("1"/"2"). Built from the 9.2 per-cell table and
+# written in the same per-sample CSV format 9.1 produces, so it flows through
+# the pipeline below (category x subclone_anno).
+pcl <- read.csv(path.expand("~/VisHD/9.2.tumour_normal_visual/combined_tables/per_cell_long.csv"),
+                stringsAsFactors = FALSE)
+pcl$category <- ifelse(pcl$category == "DT", "DT", "CB")   # CB1/CB2 -> CB (general CB vs DT)
+pcl$subclone_anno <- ifelse(pcl$compartment == "Normal", "Normal", as.character(pcl$subclone))
+pcl <- pcl[!is.na(pcl$category) & !is.na(pcl$subclone_anno), ]   # tumour cells w/o subclone dropped
+for (sl in slides) {
+  d <- pcl[pcl$slide == sl, ]
+  if (nrow(d) == 0) next
+  tb <- as.data.frame(table(category = d$category, subclone_anno = d$subclone_anno),
+                      responseName = "Freq", stringsAsFactors = FALSE)
+  tb <- tb[tb$Freq > 0, ]
+  bd <- file.path(dirname(paths[match(sl, slides)]), basename(paths[match(sl, slides)]),
+                  "final_png", "barplots")
+  dir.create(bd, recursive = TRUE, showWarnings = FALSE)
+  write.csv(tb, file.path(bd, "barplot_category_by_subclone_anno.csv"), row.names = FALSE)
+}
+
 bar_files <- unlist(lapply(paths, function(p)
   list.files(file.path(p, "final_png", "barplots"),
-             pattern = "^barplot_.*_by_(cell_type|module_anno|final_annotation)\\.csv$",
+             pattern = "^barplot_.*_by_(cell_type|module_anno|final_annotation|positivity|subclone_anno)\\.csv$",
              full.names = TRUE)))
 if (length(bar_files) == 0) stop("No barplot_*_by_*.csv files found under final_png/barplots/")
 
@@ -146,11 +172,15 @@ if (!is.null(fill_levels[["cell_type"]]))
   fill_pals[["cell_type"]]   <- build_ct_pal(fill_levels[["cell_type"]])
 if (!is.null(fill_levels[["module_anno"]]))
   fill_pals[["module_anno"]] <- build_mg_pal(fill_levels[["module_anno"]])
+if (!is.null(fill_levels[["subclone_anno"]]))
+  fill_pals[["subclone_anno"]] <- c(Normal = "lightgrey", "1" = "blue", "2" = "red")
+if (!is.null(fill_levels[["positivity"]]))
+  fill_pals[["positivity"]] <- c(pos = "firebrick", neg = "grey80")
 
 # ── 2-6. Process each (group_var x fill_var) combo ─────────────────────────────
 for (combo in names(combos)) {
   files <- combos[[combo]]
-  name  <- sub("\\.csv$", "", combo)
+  name  <- sub("^barplot_", "", sub("\\.csv$", "", combo))
   hdr       <- names(read.csv(files[1], check.names = FALSE, nrows = 1))
   group_var <- hdr[1]; fill_var <- hdr[2]
   cat("\n== ", combo, " (", group_var, " x ", fill_var, ", ",
@@ -191,7 +221,7 @@ for (combo in names(combos)) {
   lab_map   <- setNames(sprintf("%s\n(n=%s)", slide_tot$slide,
                                 formatC(slide_tot$slide_total, format = "d", big.mark = ",")),
                         slide_tot$slide)
-  ncf_bar <- min(3, n_s)
+  ncf_bar <- min(4, n_s)   # 8 slides -> 2 x 4 grid
   p_bar <- ggplot(df, aes(group_level, prop, fill = fill_level)) +
     geom_col() +
     facet_wrap(~ slide, ncol = ncf_bar, labeller = labeller(slide = lab_map)) +
@@ -199,11 +229,11 @@ for (combo in names(combos)) {
     scale_fill_manual(values = fill_pal, na.value = "grey80", name = fill_var) +
     labs(title = sprintf("%s composition per %s, by slide", fill_var, group_var),
          x = group_var, y = "proportion") +
-    theme_bw(base_size = 9) +
+    theme_bw(base_size = if (fill_var == "subclone_anno") 16 else 9) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1))
-  ggsave(file.path(bar_dir, paste0(name, ".png")), p_bar,
-         width  = max(12, ncf_bar * (n_g * 0.25 + 2.5)),
-         height = max(8,  ceiling(n_s / ncf_bar) * 3.5),
+  ggsave(file.path(bar_dir, paste0("barplot_", name, ".png")), p_bar,
+         width  = if (fill_var == "subclone_anno") 20 else max(12, ncf_bar * (n_g * 0.25 + 2.5)),
+         height = if (fill_var == "subclone_anno") 11 else max(8,  ceiling(n_s / ncf_bar) * 3.5),
          dpi = 150, limitsize = FALSE)
 
   # 4. Heatmap: x = "<slide>-<group level>", y = fill category, fill = proportion
@@ -234,7 +264,7 @@ for (combo in names(combos)) {
     column_title      = sprintf("%s composition: %s (proportion within each slide x %s)",
                                 fill_var, group_var, group_var)
   )
-  png(file.path(hm_dir, paste0(name, ".png")),
+  png(file.path(hm_dir, paste0("heatmap_", name, ".png")),
       width  = max(8, nx * 0.18 + 3),
       height = max(5, n_f * 0.24 + 2),
       units = "in", res = 150)
@@ -276,7 +306,7 @@ for (combo in names(combos)) {
       geom_text(data = annot, aes(x = 1.5, y = y * 1.08, label = label),
                 inherit.aes = FALSE, size = 2.6)
   }
-  ggsave(file.path(box_dir, paste0(name, ".png")), p_box,
+  ggsave(file.path(box_dir, paste0("boxplot_", name, ".png")), p_box,
          width  = max(8, ncf_box * 3),
          height = max(5, ceiling(n_f / ncf_box) * 3),
          dpi = 150, limitsize = FALSE)

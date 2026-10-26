@@ -42,6 +42,10 @@ setwd("~/VisHD")
 
 nCores <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset = "1"))
 if (is.na(nCores) || nCores < 1) nCores <- 1
+# Setonix allocates CPUs proportional to requested --mem (~1 core / 1.8GB) regardless
+# of --cpus-per-task, so SLURM_CPUS_PER_TASK overshoots for this memory-heavy forked
+# workload (Kontextual over 247k cells OOM'd at 84 workers / 150G). Cap it.
+nCores <- min(nCores, 8)
 cat("Using", nCores, "core(s)\n")
 
 # Radii (in FOV pixel units; ~0.29 µm/px, so ≈ 15 / 30 / 60 µm). Tune as needed.
@@ -58,7 +62,7 @@ for (d in c(kon_dir, spm_dir)) dir.create(d, recursive = TRUE, showWarnings = FA
 
 # ── Reference: tumour group-DEG gene sets (groupdeg) ──────────────────────────
 groupdeg <- readRDS(paste0("~/VisHD/6.3.archetype_module_Jaccard/",
-                           "group_DEG_enrichment/cross_sample_summary/groupdeg.rds"))
+                           "clean_groupgene/groupgene_clean.Rds"))
 gene2group <- stack(lapply(groupdeg, as.character))          # values, ind(=groupdeg group name)
 gene2group <- setNames(as.character(gene2group$ind), gene2group$values)
 

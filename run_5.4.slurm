@@ -8,7 +8,7 @@
 #SBATCH --output="slurmout/5.4.tumour_expression_proportion-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
-#SBATCH --account=pawsey1172
+#SBATCH --account=pawsey1424
 #SBATCH --partition=work
 
 dir="${MYSCRATCH}"

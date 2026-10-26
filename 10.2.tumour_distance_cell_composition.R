@@ -68,7 +68,7 @@ UM_PER_PX     <- 0.29                      # same approximation as 10.1.Statial.
 RADII_UM      <- c(10, 20, 30, 50, 100)
 RADII_PX      <- RADII_UM / UM_PER_PX
 MODULE_GROUPS <- names(readRDS(paste0("~/VisHD/6.3.archetype_module_Jaccard/",
-                           "group_DEG_enrichment/cross_sample_summary/groupdeg.rds")))
+                           "clean_groupgene/groupgene_clean.Rds")))
 
 out_dir <- "~/VisHD/10.2.tumour_distance_cell_composition"
 s1_dir  <- file.path(out_dir, "section1_any_tumour")

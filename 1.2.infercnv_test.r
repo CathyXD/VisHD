@@ -80,6 +80,7 @@ infercnvobject <- infercnv::run(
   write_phylo        = TRUE,
   write_expr_matrix  = FALSE,
   num_threads        = 8,
+  output_format     = "png",
   resume_mode        = TRUE
 )
 

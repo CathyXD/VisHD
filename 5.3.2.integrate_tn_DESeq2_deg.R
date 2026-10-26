@@ -252,15 +252,7 @@ run_unpaired_block <- function(counts, meta, group_var, contrast,
       tryCatch(clusterProfiler::GSEA(gene_list, TERM2GENE = gs, verbose = FALSE),
                error = function(e) NULL, warning = function(w) NULL))
     saveRDS(enrich_list, file.path(out_dir, "enrich.Rds"))
-    for (nm in names(enrich_list)) {
-      re <- enrich_list[[nm]]
-      if (is.null(re) || nrow(re@result) == 0) next
-      sig_n <- sum(re@result$p.adjust < 0.05, na.rm = TRUE)
-      if (sig_n == 0) next
-      ggsave(file.path(pdir, paste0("5_GSEA_", nm, ".pdf")),
-             pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = re),
-             width = 6, height = 10)
-    }
+    pathwayenrich_dotplot(enrich_list, file.path(pdir, "5_GSEA_dotplot.pdf"))
   }
 
   # GSEA across collections — all DEGs regardless of p-value
@@ -270,15 +262,7 @@ run_unpaired_block <- function(counts, meta, group_var, contrast,
     tryCatch(clusterProfiler::GSEA(gene_list_all, TERM2GENE = gs, verbose = FALSE),
              error = function(e) NULL, warning = function(w) NULL))
   saveRDS(enrich_list_all, file.path(out_dir, "enrich_allgenes.Rds"))
-  for (nm in names(enrich_list_all)) {
-    re <- enrich_list_all[[nm]]
-    if (is.null(re) || nrow(re@result) == 0) next
-    sig_n <- sum(re@result$p.adjust < 0.05, na.rm = TRUE)
-    if (sig_n == 0) next
-    ggsave(file.path(pdir, paste0("5b_GSEA_allDEGs_", nm, ".pdf")),
-           pathwayenrich_plot(top_n = min(10, sig_n), gsea_result = re),
-           width = 6, height = 10)
-  }
+  pathwayenrich_dotplot(enrich_list_all, file.path(pdir, "5b_GSEA_allDEGs_dotplot.pdf"))
 
   # Summary
   summary_df <- data.frame(

@@ -1,17 +1,14 @@
-#!/bin/bash -l
-# Allocate slurm resources, edit as necessary
-#SBATCH --account=pawsey1172
-#SBATCH --ntasks=1
+#!/bin/bash --login
+#SBATCH --job-name=0_generate
+#SBATCH --output="slurmout/0.1.generate-%j-%a.out"
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=80G
-#SBATCH --time=05:00:00
-#SBATCH --job-name=tumour_normal_split
-#SBATCH --array=1-8
-#SBATCH --output="slurmout/4.1.tumour_normal_split-%j-%a.out"
+#SBATCH --ntasks=1
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
-#SBATCH --partition=work
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=100G
+#SBATCH --time=08:20:00
+#SBATCH --array=1-8
 
 dir="${MYSCRATCH}"
 # Set the image and tag we want to use
@@ -39,4 +36,4 @@ imagename=${image##*/}
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/4.1.tumour_normal_split.R "$SLURM_ARRAY_TASK_ID"
+  Rscript ~/VisHD/0.1.generate_srt.R "$SLURM_ARRAY_TASK_ID"

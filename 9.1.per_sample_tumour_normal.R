@@ -55,7 +55,7 @@ meta_programs_unlist <- unlist(meta_programs, recursive = F)
 names(meta_programs_unlist) <- make.names(names(meta_programs_unlist), unique = T)
 
 groupdeg <- readRDS(paste0("~/VisHD/6.3.archetype_module_Jaccard/",
-                           "group_DEG_enrichment/cross_sample_summary/groupdeg.rds"))
+                           "clean_groupgene/groupgene_clean.Rds"))
 
 tumour_markers <- c("AR", "FOLH1", "KLK2", "KLK3", "KLK4", "TMPRSS2",
                     "NKX3-1", "HOXB13", "TRPM8")
@@ -242,18 +242,17 @@ if (length(mod_score_cols) > 0) {
 }
 module_anno <- ifelse(is_tum, module_anno, "Normal")
 
-present <- levels(droplevels(factor(module_anno)))
-mg_pal  <- setNames(group_pal[canon(present)], present)
-mg_pal["Normal"]   <- "lightpink"
-mg_pal["Unscored"] <- "grey70"
-
 mg_levels       <- c("Normal", "Unscored", group_levels)
 srt$module_anno <- factor(module_anno, levels = mg_levels[mg_levels %in% module_anno])
 cat("\nmodule_anno:\n"); print(table(srt$module_anno, useNA = "ifany"))
 
 # ── A7. Fill final_annotation NAs with module_anno ────────────────────────────
 fa <- as.character(srt$final_annotation)
-fa[is.na(fa)] <- paste("Tumour", srt$module_anno[is.na(fa)])
+# Always relabel tumour cells from the current module_anno: a reused
+# tumour_normal_anno_srt.qs2 still carries "Tumour <old module combo>" labels from an
+# earlier module set, which an NA-only fill would keep.
+fill <- is_tum | is.na(fa)
+fa[fill] <- paste("Tumour", srt$module_anno[fill])
 srt$final_annotation <- fa
 cat("\nfinal_annotation:\n"); print(table(srt$final_annotation, useNA = "ifany"))
 
@@ -271,7 +270,14 @@ ct_lvls <- sort(unique(as.character(srt$cell_type)))
 ct_pal  <- setNames(as.vector(brewer.set3(length(ct_lvls))), ct_lvls)
 ct_pal[grep("Tumour", names(ct_pal))] <- c("red", "gold", "orange")[seq_along(grep("Tumour", names(ct_pal)))]
 
-# Combined palette for final_annotation (normal cell types + G-group labels)
+# module_anno palette — built from srt$module_anno (not Section A locals) so it
+# also works when Section A was skipped (existing tumour_normal_anno_srt.qs2 loaded)
+mg_present <- levels(droplevels(factor(srt$module_anno)))
+mg_pal     <- setNames(group_pal[canon(mg_present)], mg_present)
+mg_pal["Normal"]   <- "lightpink"
+mg_pal["Unscored"] <- "grey70"
+
+# Combined palette for final_annotation (normal cell types + module group labels)
 final_anno_pal <- c(ct_pal, mg_pal)
 final_anno_pal <- final_anno_pal[!duplicated(names(final_anno_pal))]
 
@@ -515,7 +521,7 @@ idp_specs <- list(
   list(group = "compartment",      cols = NULL,           title = "compartment"),
   list(group = "banksy_clusters",  cols = "polychrome",   title = "BANKSY clusters"),
   list(group = "pearson_clusters",  cols = "polychrome",   title = "Pearson clusters"),
-  # list(group = "module_anno",      cols = mg_pal,         title = "module group"),
+  list(group = "module_anno",      cols = mg_pal,         title = "module group"),
   # list(group = "final_annotation", cols = final_anno_pal, title = "final annotation"),
   list(group = "subclone",         cols = c("1" = "red", "2" = "gold", "Normal" = "grey"),   title = "subclone")
 )
@@ -550,6 +556,22 @@ for (gvar in grouping_vars) {
                file.path(barplots_dir, paste0("barplot_", gvar, "_by_cell_type.png")))
   barplot_comp(meta, gvar, "final_annotation", final_anno_pal,
                file.path(barplots_dir, paste0("barplot_", gvar, "_by_final_annotation.png")))
+  barplot_comp(meta, gvar, "module_anno", mg_pal,
+               file.path(barplots_dir, paste0("barplot_", gvar, "_by_module_anno.png")))
+}
+
+# ── B6. groupdeg module positivity (gd_module x pos/neg, Tumour cells only) ───
+mod_pos_cols <- grep("_gd_UCell_pos$", colnames(meta), value = TRUE)
+if (length(mod_pos_cols) > 0) {
+  tum_meta <- meta[meta$compartment == "Tumour", , drop = FALSE]
+  pos_long <- do.call(rbind, lapply(mod_pos_cols, function(pc) {
+    data.frame(gd_module  = sub("_gd_UCell_pos$", "", pc),
+               positivity = as.character(tum_meta[[pc]]),
+               stringsAsFactors = FALSE)
+  }))
+  barplot_comp(pos_long, "gd_module", "positivity",
+               c(pos = "firebrick", neg = "grey80"),
+               file.path(barplots_dir, "barplot_gd_module_by_positivity.png"))
 }
 
 cat("==================== ", i, " visualization done ====================\n")

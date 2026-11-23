@@ -54,14 +54,34 @@ epithelial_genes <- list(
 epi_genes   <- unlist(epithelial_genes, use.names = FALSE)
 epi_subtype <- setNames(rep(names(epithelial_genes), lengths(epithelial_genes)), epi_genes)
 
+# Senescence / treatment-response panels. LMNB1 falls in senescence (inverse marker);
+# Proliferation is the contrast; PRKDC = DNA-PKcs (AR-linked); Luminal_identity should be
+# preserved and the Plasticity panels should stay flat (CDH1 is the epithelial EMT anchor).
+senescence_genes <- list(
+  Senescence_core  = c("CDKN1A", "CDKN2A", "CDKN1B", "TP53", "MDM2", "GADD45A", "RB1", "E2F1", "LMNB1"),
+  Proliferation    = c("MKI67", "TOP2A", "PCNA", "CCNB1", "CCNE1", "AURKA", "PLK1", "BIRC5"),
+  SASP             = c("IL6", "IL1A", "IL1B", "CXCL8", "CXCL1", "CXCL2", "CCL2", "SERPINE1", "MMP3", "MMP9",
+                       "IGFBP3", "IGFBP7", "TGFB1"),
+  DDR              = c("ATM", "ATR", "CHEK1", "CHEK2", "H2AX", "PRKDC", "XRCC5", "XRCC6", "RAD51", "BRCA1",
+                       "BRCA2", "TP53BP1"),
+  Luminal_identity = c("AR", "KLK3", "KLK2", "NKX3-1", "TMPRSS2", "FOLH1", "HOXB13", "FOXA1", "GATA2",
+                       "STEAP1", "STEAP2", "TACSTD2"),
+  Plasticity_NE    = c("CHGA", "SYP", "INSM1", "NCAM1", "ASCL1", "SOX2", "POU3F2", "FOXA2"),
+  Plasticity_EMT   = c("VIM", "ZEB1", "SNAI2", "CDH1", "CDH2")
+)
+sen_genes   <- unique(unlist(senescence_genes, use.names = FALSE))
+sen_program <- setNames(rep(names(senescence_genes), lengths(senescence_genes)),
+                        unlist(senescence_genes, use.names = FALSE))
+
 # Gene panels scored per-cell as AddModuleScore signatures (mirrors the
 # clean_module scoring convention in 4.1.tumour_split.R)
 signature_panels <- c(
   list(AR_genes = ar_genes, NE_genes = ne_genes),
-  setNames(epithelial_genes, paste0("Epithelial_", names(epithelial_genes)))
+  setNames(epithelial_genes, paste0("Epithelial_", names(epithelial_genes))),
+  senescence_genes
 )
 
-genes <- unique(c("AR", "FOLH1", top_degs, ar_genes, ne_genes, epi_genes))
+genes <- unique(c("AR", "FOLH1", top_degs, ar_genes, ne_genes, epi_genes, sen_genes))
 cat("Testing", length(genes), "genes total\n")
 
 # ── Spatial dark_feature_plots (per gene, per sample) + SpaNorm expression ───
@@ -339,6 +359,7 @@ plot_panel <- function(panel, tag) {
 plot_panel(ar_genes, "AR_genes")
 plot_panel(ne_genes, "NE_genes")
 plot_panel(epi_genes, "Epithelial")
+for (sp in names(senescence_genes)) plot_panel(senescence_genes[[sp]], sp)
 
 # ── Genes with significant Wilcoxon (p < 0.05) ───────────────────────────────
 sig_wilcox <- wilcox_df %>% filter(!is.na(p), p < 0.05) %>% arrange(p)
@@ -439,6 +460,7 @@ plot_signature_heatmap(filter(gene_pseudobulk, item %in% ar_genes),  "AR_genes",
 plot_signature_heatmap(filter(gene_pseudobulk, item %in% ne_genes),  "NE_genes", ne_genes)
 plot_signature_heatmap(filter(gene_pseudobulk, item %in% top_degs),  "DEGs")
 plot_signature_heatmap(filter(gene_pseudobulk, item %in% epi_genes), "Epithelial", epi_genes, row_split_vec = epi_subtype)
+plot_signature_heatmap(filter(gene_pseudobulk, item %in% sen_genes), "Senescence", sen_genes, row_split_vec = sen_program)
 plot_signature_heatmap(met_pseudobulk, "Metabolism")
 plot_signature_heatmap(sig_pseudobulk, "Signature_scores", names(signature_panels))
 

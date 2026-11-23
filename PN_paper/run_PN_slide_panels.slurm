@@ -1,0 +1,31 @@
+#!/bin/bash -l
+#SBATCH --ntasks=1
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=120G
+#SBATCH --time=1:00:00
+#SBATCH --job-name=PN_slide_panels
+#SBATCH --output="slurmout/PN_paper.slide_panels-%j.out"
+#SBATCH --account=pawsey1172
+#SBATCH --partition=work
+
+dir="${MYSCRATCH}"
+image="docker://swweng/spatial:4.5v6"
+
+module load singularity/4.3.5-slurm
+
+cd ${dir}
+
+imagename=${image##*/}
+imagename=${imagename/:/_}.sif
+
+tmp_dir="/tmp/tmp_$USER"
+mkdir -p $tmp_dir
+
+srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
+  singularity exec -c \
+  -B ${tmp_dir}:/tmp \
+  -B ${dir}:$HOME \
+  -B ${tmp_dir}:/var \
+  ${imagename} \
+  Rscript ~/VisHD/PN_paper/PN_slide_panels.R

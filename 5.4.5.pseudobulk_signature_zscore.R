@@ -12,7 +12,8 @@
 # Writes (5.4.expression_proportion/): pseudobulk_zscore_signature_scores.csv,
 #   pseudobulk_zscore_signature_wilcoxon_DT_vs_CB.csv, pseudobulk_counts_sample_category.rds,
 #   png/5_boxplot_pseudobulk_zscore_gene_panels_DT_vs_CB.png,
-#   png/5_boxplot_pseudobulk_zscore_archetype_modules_DT_vs_CB.png
+#   png/5_boxplot_pseudobulk_zscore_archetype_modules_DT_vs_CB.png,
+#   png/5_boxplot_pseudobulk_zscore_senescence_panels_DT_vs_CB.png
 #   pseudobulk_zscore_per_gene_values.csv, pseudobulk_zscore_per_gene_wilcoxon_DT_vs_CB.csv,
 #   png/pseudobulk_zscore_per_gene/5_boxplot_pseudobulk_zscore_per_gene_<signature>.png
 #     (one figure per signature, one panel per gene; signatures with more than max_genes genes
@@ -36,7 +37,7 @@ max_genes <- 40   # genes shown per per-gene figure
 src   <- path.expand("~/VisHD/5.4.tumour_expression_proportion.R")
 exprs <- parse(src)
 want  <- c("samples", "base_dir", "outdir", "png_dir", "deg_path", "top_degs", "deg_up_DT", "deg_up_CB",
-           "ar_genes", "ne_genes", "epithelial_genes", "epi_genes", "key_genes", "wrap_to")
+           "ar_genes", "ne_genes", "epithelial_genes", "epi_genes", "senescence_genes", "key_genes", "wrap_to")
 for (e in exprs) {
   is_assign <- is.call(e) && identical(e[[1]], as.name("<-")) && is.name(e[[2]])
   if (is_assign && as.character(e[[2]]) %in% want) eval(e)
@@ -46,7 +47,8 @@ stopifnot(exists("ne_genes"), exists("deg_up_DT"), exists("wrap_to"))
 
 panels <- c(list(AR_FOLH1 = key_genes, AR_genes = ar_genes, NE_genes = ne_genes,
                  DEGs_up_in_DT = deg_up_DT, DEGs_up_in_CB = deg_up_CB, Epithelial = epi_genes),
-            setNames(epithelial_genes, paste0("Epithelial_", names(epithelial_genes))))
+            setNames(epithelial_genes, paste0("Epithelial_", names(epithelial_genes))),
+            senescence_genes)
 mods <- readRDS(file.path(base_dir, "public_signature", "clean_module.Rds"))
 if (length(mods) == 6) names(mods) <- c("AR", "Inflammation", "NE1", "NE2", "Cycling", "Glycolysis")
 mods <- setNames(mods, paste0("Archetype_", names(mods)))
@@ -139,6 +141,8 @@ plot_group(c("AR_genes", "NE_genes"), "AR and NE gene panels, CB vs DT (pseudobu
 plot_group(paste0("Epithelial_", c("Club", "Hillock", "Basal", "Luminal")),
            "Epithelial subtype panels, CB vs DT (pseudobulk mean z-score)",
            "5_boxplot_pseudobulk_zscore_epithelial_subtypes_DT_vs_CB.png", 4, 11, 4.8)
+plot_group(names(senescence_genes), "Senescence, proliferation, SASP, DDR, luminal and plasticity panels, CB vs DT (pseudobulk mean z-score)",
+           "5_boxplot_pseudobulk_zscore_senescence_panels_DT_vs_CB.png", 4, 11, 6.6)
 plot_group(names(mods), "Archetype-module signatures, CB vs DT (pseudobulk mean z-score)",
            "5_boxplot_pseudobulk_zscore_archetype_modules_DT_vs_CB.png", 3, 8.5, 6.6)
 # ── Per-gene z-scores: one figure per signature, one panel per gene ───────────

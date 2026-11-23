@@ -17,7 +17,7 @@ libpath="/scratch/pawsey1172/sweng/R_Library/4.5"
 image="docker://swweng/spatial:4.5v6"
 
 # Load Singularity. The version may change over time.
-module load singularity/4.1.0-slurm
+module load singularity/4.3.5-slurm
 
 # You should not need to edit the lines below
 # Prepare the working directory

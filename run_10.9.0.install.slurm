@@ -11,7 +11,7 @@
 
 # Install blisa (GitHub 1.0.2; CRAN is 1.0.0) + missing deps into ~/R_Library/4.5 for the spatial:4.5v6 image.
 dir="${MYSCRATCH}"
-module load singularity/4.1.0-slurm
+module load singularity/4.3.5-slurm
 cd ${dir}
 tmp_dir="/tmp/tmp_$USER"; mkdir -p $tmp_dir
 

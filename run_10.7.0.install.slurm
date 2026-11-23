@@ -11,7 +11,7 @@
 
 # Use bioconductor_docker devel-R-4.6.1 (R 4.6.1, Bioc 3.24); install spicyR into ~/R_Library/4.6.
 dir="${MYSCRATCH}"
-module load singularity/4.1.0-slurm
+module load singularity/4.3.5-slurm
 cd ${dir}
 mkdir -p ${dir}/R_Library/4.6
 tmp_dir="/tmp/tmp_$USER"; mkdir -p $tmp_dir

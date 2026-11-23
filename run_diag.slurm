@@ -11,7 +11,7 @@
 
 dir="${MYSCRATCH}"
 image="docker://swweng/spatial:4.5v6"
-module load singularity/4.1.0-slurm
+module load singularity/4.3.5-slurm
 mkdir -p $dir
 cd ${dir}
 imagename=${image##*/}

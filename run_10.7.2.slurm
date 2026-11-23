@@ -14,7 +14,7 @@
 dir="${MYSCRATCH}"
 image="docker://bioconductor/bioconductor_docker:devel-R-4.6.1"
 
-module load singularity/4.1.0-slurm
+module load singularity/4.3.5-slurm
 
 mkdir -p $dir
 cd ${dir}

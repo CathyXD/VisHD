@@ -177,10 +177,13 @@ plot_cor_heatmap <- function(gg, cmat, file, title) {
     else colorRampPalette(brewer.pal(8, "Set2"))(ng), names(gg))
   m <- cmat[ord, ord]
   m[is.na(m)] <- 0                       # NA (absent / zero-variance gene) → 0 so clustering works
+  # hierarchical clustering on a correlation distance (1 - r), average linkage
+  hc <- hclust(as.dist(1 - m), method = "average")
   png(file, width = 1600, height = 1500, res = 150)
   ht <- draw(Heatmap(
     m, name = "Spearman r", column_title = title,
     col = colorRamp2(c(-1, 0, 1), c("steelblue", "white", "indianred")),
+    cluster_rows = hc, cluster_columns = hc,
     show_row_names = FALSE, show_column_names = FALSE,
     top_annotation  = HeatmapAnnotation(group = gv, col = list(group = cols)),
     left_annotation = rowAnnotation(group = gv, col = list(group = cols))))

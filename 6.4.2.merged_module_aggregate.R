@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
-# 6.4.2.merged_module_aggregate.R   (run-once, after 6.4.merged_module_analysis.R array 1-8)
+# 6.4.2.merged_module_aggregate.R   (run-once, after 6.4.1.merged_module_analysis.R array 1-8)
 # Merged-module counterpart of 6.4.DT_signature_analysis_aggregate.R +
 # 6.4.DT_signature_DEseq2.R, combined into one file. Reads the per-sample
-# outputs written by 6.4.merged_module_analysis.R (meta.Rds, sp_group.qs2,
+# outputs written by 6.4.1.merged_module_analysis.R (meta.Rds, sp_group.qs2,
 # sp_pos.qs2, module_group_deg/enrich_*.Rds) and:
 #   Part A mirrors 6.4.DT_signature_analysis_aggregate.R (cross-sample
 #     boxplots, positivity, Module_group composition, per-cell Wilcoxon,
@@ -39,12 +39,12 @@ samples <- c("LUT-245-07", "LUT-245-09", "LUT-245-10", "LUT-245-11",
 base_dir <- "~/VisHD"
 source(file.path(base_dir, "functions.R"))        # binarise_expression(), run_gsea_panel(), pathwayenrich_plot()
 
-# module gene sets — the cleaned groupgene from 6.3.1.clean_groupgene.R (same set
-# 6.4.merged_module_analysis.R scored per sample)
+# module gene sets — the cleaned groupgene from 6.3.2.clean_groupgene.R (same set
+# 6.4.1.merged_module_analysis.R scored per sample)
 groupdeg_f <- file.path(base_dir, "6.3.archetype_module_Jaccard",
   "clean_groupgene", "groupgene_clean.Rds")
 if (!file.exists(groupdeg_f))
-  stop("Missing ", groupdeg_f, " — run 6.3.1.clean_groupgene.R first")
+  stop("Missing ", groupdeg_f, " — run 6.3.2.clean_groupgene.R first")
 groupdeg <- readRDS(groupdeg_f)
 
 module_names <- paste0("module_", names(groupdeg))
@@ -103,7 +103,7 @@ for (s in samples) {
     for (m in names(sp_pos_s)) sp_pos[[m]][[s]] <- sp_pos_s[[m]]
   }
 }
-if (!length(meta_list)) stop("No per-sample outputs found — run 6.4.merged_module_analysis.R (array 1-8) first")
+if (!length(meta_list)) stop("No per-sample outputs found — run 6.4.1.merged_module_analysis.R (array 1-8) first")
 
 # ── Save per-cell binarisation results ────────────────────────────────────────
 # idcol="slide" stamps each cell with its sample (per-sample objects lack one);
@@ -132,7 +132,7 @@ pos_long <- metas_df %>%
   mutate(module = sub("_pos$", "", module), pos = as.character(pos))
 
 # Module score vs AR / FOLH1 correlation plots now live in
-# 6.4.4.signature_AR_FOLH1_correlation.R (from the 7.4 integrated tumour object).
+# 7.4.4.signature_AR_FOLH1_correlation.R (from the 7.4 integrated tumour object).
 
 # ── Per-cell boxplots: module score by group, facet module (rows) × sample (cols)
 # Each point is one cell; a per-panel Wilcoxon/Kruskal p-value is annotated.
@@ -435,7 +435,7 @@ dir.create(png_dir, showWarnings = FALSE, recursive = TRUE)
 min_cells       <- 10   # minimum cells to keep a pseudobulk sample
 min_samples_grp <- 2    # a Module_group level needs pseudobulks in >=2 samples to be tested
 
-# Gene sets for per-contrast GSEA (same collections as 5.3.integrate_DESeq2_deg.R)
+# Gene sets for per-contrast GSEA (same collections as 5.3.1.integrate_DESeq2_deg.R)
 archetype_module <- readRDS(file.path(base_dir, "public_signature/clean_module.Rds"))
 meta_programs <- readxl::read_excel(
   file.path(base_dir, "public_signature/meta_programs_2025-01-29.xlsx"),
@@ -456,11 +456,11 @@ gene_sets_deseq <- list(Hallmark = Hall, C6 = C6, C5 = C5,
                         Archetype = Archetype, MetaProgMalignant = MetaProgM)
 
 # ── 1. Load the integrated tumour object from 7.4 + join per-cell Module_group ──
-# 7.4.tumour_integration_pearson.R already merged all tumour_srt.qs2 (cell names
+# 7.4.1.tumour_integration_pearson.R already merged all tumour_srt.qs2 (cell names
 # <slide>_<barcode>, JoinLayers done), so no per-sample loading/merging is needed.
 integrated_f <- file.path(base_dir, "7.4.tumour_integration_pearson", "integrated_pearson_srt.qs2")
 if (!file.exists(integrated_f))
-  stop("Missing ", integrated_f, " — run 7.4.tumour_integration_pearson.R first")
+  stop("Missing ", integrated_f, " — run 7.4.1.tumour_integration_pearson.R first")
 srt_merged <- qs_read(integrated_f)
 DefaultAssay(srt_merged) <- "Spatial"
 srt_merged$sample_id <- as.character(srt_merged$slide)
@@ -667,7 +667,7 @@ print(summary_df)
 ## ===============================================================================
 ## Part C — pseudobulk DESeq2 per signature, binarised pos vs neg cells
 ## ===============================================================================
-# One contrast per signature (module_*_pos from 6.4.merged_module_analysis.R):
+# One contrast per signature (module_*_pos from 6.4.1.merged_module_analysis.R):
 # pseudobulk counts per (sample, pos/neg), design ~sample_id + status, DESeq2, then
 # GSEA on the significant genes. Results go in DESeq2_signature_pos/<signature>/.
 
@@ -759,7 +759,7 @@ run_signature_pos_deseq <- function(m) {
     theme_classic() + theme(legend.position = "none")
   ggsave(file.path(sig_png, "volcano_pos_vs_neg.png"), p_vol, width = 7, height = 5, dpi = 200)
 
-  # GSEA for this DESeq2 result now lives in 6.4.2.0.signature_pos_GSEA.R (full Wald-stat ranking)
+  # GSEA for this DESeq2 result now lives in 6.4.3.signature_pos_GSEA.R (full Wald-stat ranking)
   invisible(data.frame(signature = lab, n_pseudobulks = nrow(pb_m),
                        n_samples = length(has_both), n_sig_DEGs = n_sig))
 }

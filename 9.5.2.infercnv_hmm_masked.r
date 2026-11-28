@@ -1,5 +1,5 @@
 # 9.5.2.infercnv_hmm_masked.r
-# Variant of 9.5.integrative_infercnv.r: (1) drops very highly expressed prostate loci
+# Variant of 9.5.1.integrative_infercnv.r: (1) drops very highly expressed prostate loci
 # (KLK1-15, KLKP1, MSMB, ACP3/ACPP) that produced narrow recurrent bands in the
 # HMM-off run, (2) runs the i6 HMM, (3) writes the expression matrix so exact
 # CNV regions can be extracted. Output goes to a new directory.

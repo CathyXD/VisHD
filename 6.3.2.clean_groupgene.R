@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
-# 6.3.1.clean_groupgene.R   (run-once)
+# 6.3.2.clean_groupgene.R   (run-once)
 # Cleans the merged groupgene modules (DT-1..DT-5 + CB-only, as built in
-# 6.3.archetype_module_Jaccard.r) so every gene belongs to exactly one module.
+# 6.3.1.archetype_module_Jaccard.r) so every gene belongs to exactly one module.
 #
 # A gene present in >1 module ("shared") is assigned to the module whose unique
 # (non-shared) genes it correlates with best: for each module the gene belongs to,
@@ -16,7 +16,7 @@
 #           groupgene_clean.Rds / .csv, shared_gene_assignment.csv,
 #           groupgene_correlation_before.png / _after.png
 #
-#   Rscript 6.3.1.clean_groupgene.R
+#   Rscript 6.3.2.clean_groupgene.R
 
 suppressPackageStartupMessages({
   library(Seurat)

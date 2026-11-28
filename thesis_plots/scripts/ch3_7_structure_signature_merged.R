@@ -10,7 +10,7 @@
 #   (C) Pre vs Post per structure, paired Wilcoxon p.
 #
 # Reproduces: 10.4.tumour_border_aggregate/distance_density_plot/tumour_signature_merged_figure.png
-#             (10.4.2.distance_density_average.R; distances as in 10.4.1.distance_density_plot.R)
+#             (10.4.3.distance_density_average.R; distances as in 10.4.2.distance_density_plot.R)
 #
 # The intermediate signed_distance_per_cell.csv written by 10.4.1 was lost in the
 # scratch purge, and so were the per-sample 10.3 tables 10.4.1 reads the raw (pre-merge)

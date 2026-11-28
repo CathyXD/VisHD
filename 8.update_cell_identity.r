@@ -14,7 +14,7 @@
 #       the canonical join pattern)
 #
 # `general_layer` is a pure lookup from `final_annotation` (see
-# 8.5.additional_analysis.R's `general_layer_map`), so it's recomputed here
+# 8.5.1.additional_analysis.R's `general_layer_map`), so it's recomputed here
 # rather than corrected independently. If a correction's new_identity isn't
 # already in that lookup, you must supply `new_general_layer` explicitly.
 #
@@ -53,7 +53,7 @@ corrections <- list(
 if (!length(corrections))
   stop("`corrections` is empty — edit the list at the top of this script before running.")
 
-# Same fixed lookup as 8.5.additional_analysis.R (kept in sync manually).
+# Same fixed lookup as 8.5.1.additional_analysis.R (kept in sync manually).
 general_layer_map <- c(
   "B/T cells"     = "Lymphoid",
   "Plasma"        = "Lymphoid",

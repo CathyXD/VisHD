@@ -10,7 +10,7 @@
 #                (one PDF per structure: Inside / Peripheral / Outside; one panel per
 #                identity, single modules first, then combinations, then Neg)
 #
-# Reproduces (10.4.aggregate_tumour_border.R, Plot 5):
+# Reproduces (10.4.1.aggregate_tumour_border.R, Plot 5):
 #   10.4.tumour_border_aggregate/structure_boxplots/celltype_boxplot_CoI_structures.png
 #   10.4.tumour_border_aggregate/structure_boxplots/celltype_boxplot_Other_structures.png
 #     (the Other figure is split by structure for page size)

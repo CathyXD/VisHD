@@ -1,11 +1,11 @@
 #!/usr/bin/env Rscript
-# 6.4.4.signature_AR_FOLH1_correlation.R   (run-once)
+# 7.4.4.signature_AR_FOLH1_correlation.R   (run-once)
 # Signature UCell score vs AR / FOLH1 expression. UCell = stored <sig>_gd_UCell
 # columns of the 7.4.tumour_integration_pearson integrated tumour object; AR/FOLH1 =
 # per-cell SpaNorm expression (5.4.expression_proportion/spanorm_expression_per_cell.Rds,
 # values log2(1 + adjusted count) so only a few discrete levels), joined by (slide, cell).
 # Zero-included and zero-excluded versions are drawn separately. Writes to
-# 6.4.merged_module_analysis/correlation/ (1 x n signatures, or slide x signature):
+# 7.4.4.signature_AR_FOLH1_correlation/ (1 x n signatures, or slide x signature):
 #   scatter_module_vs_{AR,FOLH1}_{incl,excl}_zero.png            pooled
 #   scatter_module_vs_{AR,FOLH1}_by_slide_{incl,excl}_zero.png   rows = slide, colour = category
 #   boxplot_module_by_{AR,FOLH1}_status.png                      UCell in expression = 0 (neg) vs > 0 (pos);
@@ -25,7 +25,7 @@ suppressPackageStartupMessages({
 base_dir <- "~/VisHD"
 in_f     <- file.path(base_dir, "7.4.tumour_integration_pearson", "integrated_pearson_srt.qs2")
 expr_f   <- file.path(base_dir, "5.4.expression_proportion", "spanorm_expression_per_cell.Rds")
-corr_dir <- file.path(base_dir, "6.4.merged_module_analysis", "correlation")
+corr_dir <- file.path(base_dir, "7.4.4.signature_AR_FOLH1_correlation")
 dir.create(corr_dir, showWarnings = FALSE, recursive = TRUE)
 
 pos_pal <- c(neg = "grey85", pos = "indianred")

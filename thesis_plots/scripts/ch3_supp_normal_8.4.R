@@ -5,7 +5,7 @@
 #           (b) paired Pre vs Post proportion per cell type (paired Wilcoxon,
 #               slide = pairing unit).
 #
-# Reproduces (8.5.additional_analysis.R, sections 2 and 3b):
+# Reproduces (8.5.1.additional_analysis.R, sections 2 and 3b):
 #   8.4.final_clear_normal_integration/final_annotation_analysis/2_composition_bar.png
 #   8.4.final_clear_normal_integration/final_annotation_analysis/3b_DT_vs_CB_boxplot.png
 #

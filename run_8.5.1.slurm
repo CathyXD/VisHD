@@ -5,7 +5,7 @@
 #SBATCH --mem=150G
 #SBATCH --time=8:00:00
 #SBATCH --job-name=final_norm_addvis
-#SBATCH --output="slurmout/9.5.additional_analysis-%j.out"
+#SBATCH --output="slurmout/8.5.1.additional_analysis-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/8.5.additional_analysis.R
+  Rscript ~/VisHD/8.5.1.additional_analysis.R

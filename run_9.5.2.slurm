@@ -8,7 +8,7 @@
 #SBATCH --output="slurmout/9.5.2.infercnv_hmm_masked-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
-#SBATCH --account=pawsey1424
+#SBATCH --account=pawsey1172
 #SBATCH --partition=work
 
 dir="${MYSCRATCH}"

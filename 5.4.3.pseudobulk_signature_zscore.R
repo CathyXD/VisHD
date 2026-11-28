@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 5.4.5.pseudobulk_signature_zscore.R   (run-once)
+# 5.4.3.pseudobulk_signature_zscore.R   (run-once)
 # Signature comparison CB vs DT on pseudobulk samples (sample x category):
 #   1. sum raw Spatial counts of the tumour cells per sample x category (min_cells per pseudobulk)
 #   2. log2(CPM + 1), CPM from the total counts of the pseudobulk
@@ -7,7 +7,7 @@
 #   4. signature score = mean gene z-score over the signature's genes
 # One point per sample, lines join CB and DT of the same sample, paired Wilcoxon across samples.
 # Same scoring as PN_paper/pseudobulk_signature.R, applied to the 5.4 gene sets and the
-# archetype modules. Gene sets are parsed from 5.4.tumour_expression_proportion.R.
+# archetype modules. Gene sets are parsed from 5.4.1.tumour_expression_proportion.R.
 #
 # Writes (5.4.expression_proportion/): pseudobulk_zscore_signature_scores.csv,
 #   pseudobulk_zscore_signature_wilcoxon_DT_vs_CB.csv, pseudobulk_counts_sample_category.rds,
@@ -19,7 +19,7 @@
 #     (one figure per signature, one panel per gene; signatures with more than max_genes genes
 #      show the max_genes genes with the smallest paired p-values)
 #
-#   Rscript 5.4.5.pseudobulk_signature_zscore.R
+#   Rscript 5.4.3.pseudobulk_signature_zscore.R
 
 suppressPackageStartupMessages({
   library(Seurat)
@@ -34,7 +34,7 @@ min_cells <- 50   # drop pseudobulks built from fewer cells
 max_genes <- 40   # genes shown per per-gene figure
 
 # ── Definitions from 5.4 (top-level assignments only) ────────────────────────
-src   <- path.expand("~/VisHD/5.4.tumour_expression_proportion.R")
+src   <- path.expand("~/VisHD/5.4.1.tumour_expression_proportion.R")
 exprs <- parse(src)
 want  <- c("samples", "base_dir", "outdir", "png_dir", "deg_path", "top_degs", "deg_up_DT", "deg_up_CB",
            "ar_genes", "ne_genes", "epithelial_genes", "epi_genes", "senescence_genes", "key_genes", "wrap_to")

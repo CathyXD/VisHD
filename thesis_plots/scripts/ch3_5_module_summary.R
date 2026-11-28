@@ -17,7 +17,7 @@
 #   9.6.module_viz.R tumour (Tier D)  -> 9.6.module_viz/tumour_only/network/network_{by_sample,CB_by_sample,
 #                                        DT_by_sample,by_category_pooled}.png
 #   6.4.2.1.redraw_top3_pathways_1x5.R -> 6.4.merged_module_analysis/pathway_enrichment/top_pathways_top3_per_module_pos.png
-#   6.4.2.2.DESeq2_signature_top_pathways.R -> 6.4.merged_module_analysis/DESeq2_signature_pos/
+#   6.4.4.DESeq2_signature_top_pathways.R -> 6.4.merged_module_analysis/DESeq2_signature_pos/
 #                                        top_pathways_top3pos_top3neg_per_module.png
 #
 # Input   : ~/VisHD/7.4.tumour_integration_pearson/groupdeg/pseudobulk_identity_UCell.csv

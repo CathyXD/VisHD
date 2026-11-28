@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
-# 6.4.merged_module_analysis.R   (per-sample, array 1-8)
+# 6.4.1.merged_module_analysis.R   (per-sample, array 1-8)
 # Merged-module counterpart of 6.4.DT_signature_analysis.r. Same scoring /
 # binarisation / DEG / pathway-enrichment workflow, but sourced from the merged
-# CB+DT groupdeg (6.3.archetype_module_Jaccard.r's G1/G2/G3 signatures, derived
+# CB+DT groupdeg (6.3.1.archetype_module_Jaccard.r's G1/G2/G3 signatures, derived
 # from the Jaccard-clustered CB+DT archetype modules) instead of the DT-only
 # groupdeg.
 #
@@ -11,7 +11,7 @@
 # 6.4.2.merged_module_aggregate.R, which reads this script's per-sample outputs
 # back in — run it once all 8 array tasks have completed.
 #
-#   Rscript 6.4.merged_module_analysis.R <sample-index 1-8>
+#   Rscript 6.4.1.merged_module_analysis.R <sample-index 1-8>
 
 suppressPackageStartupMessages({
   library(tidyverse)
@@ -30,20 +30,20 @@ samples <- c("LUT-245-07", "LUT-245-09", "LUT-245-10", "LUT-245-11",
 # ── CLI arg ────────────────────────────────────────────────────────────────────
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0 || is.na(suppressWarnings(as.numeric(args[1]))))
-  stop("Usage: Rscript 6.4.merged_module_analysis.R <sample-index 1-8>")
+  stop("Usage: Rscript 6.4.1.merged_module_analysis.R <sample-index 1-8>")
 s <- samples[as.numeric(args[1])]
 
 base_dir <- "~/VisHD"
 source(file.path(base_dir, "functions.R"))        # binarise_expression(), run_gsea_panel()
 
 # ── Module definitions: DT modules kept as-is + CB-only orphan genes ───────────
-# Source: 6.3.archetype_module_Jaccard.r's final 7-module `groupgene` (CB-1, CB-2,
+# Source: 6.3.1.archetype_module_Jaccard.r's final 7-module `groupgene` (CB-1, CB-2,
 # DT-1..DT-5; line 680). Collapsed here to 6 modules: the 5 DT modules unchanged,
 # plus a single "CB-only" module holding the CB-1/CB-2 genes not already covered
-# by any DT module (same construction as 6.3.archetype_module_Jaccard.r lines
+# by any DT module (same construction as 6.3.1.archetype_module_Jaccard.r lines
 # 660-668, applied here instead of consuming its merged_module_key.csv).
 ## Module definitions now come straight from the cleaned groupgene written by
-## 6.3.1.clean_groupgene.R (each gene in exactly one module; modules < 10 genes dropped).
+## 6.3.2.clean_groupgene.R (each gene in exactly one module; modules < 10 genes dropped).
 groupdeg <- readRDS(file.path(base_dir, "6.3.archetype_module_Jaccard",
   "clean_groupgene", "groupgene_clean.Rds"))
 

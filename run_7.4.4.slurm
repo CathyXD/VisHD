@@ -5,7 +5,7 @@
 #SBATCH --mem=60G
 #SBATCH --time=1:00:00
 #SBATCH --job-name=signature_AR_FOLH1_corr
-#SBATCH --output="slurmout/6.4.4.signature_AR_FOLH1_correlation-%j.out"
+#SBATCH --output="slurmout/7.4.4.signature_AR_FOLH1_correlation-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/6.4.4.signature_AR_FOLH1_correlation.R
+  Rscript ~/VisHD/7.4.4.signature_AR_FOLH1_correlation.R

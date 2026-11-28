@@ -10,12 +10,12 @@
 #
 # Reproduces : 10.7.spicyR_test/collapsed/plots/passing_pairs/signifPlot_passing_r20.png
 #              10.7.spicyR_test/collapsed/plots/passing_pairs/signifPlot_passing_r30.png
-#              (10.7.spicyR_test.R, spicyR::signifPlot(fdr = FALSE, breaks = c(-0.5, 0.5, 0.1))).
+#              (10.7.2.spicyR_test.R, spicyR::signifPlot(fdr = FALSE, breaks = c(-0.5, 0.5, 0.1))).
 #              NOTE: despite the "passing" name, the original plot shows the
 #              UNFILTERED all-slide fit (all 100 pairs; its rings match
 #              spicy_unfiltered_r<r>.csv, not the 8-row filtered table), so the
 #              unfiltered tables are used here. Disc radius formula follows
-#              10.7.2.signifPlot_r20.R.
+#              10.7.3.signifPlot_r20.R.
 #
 # Input   : ~/VisHD/10.7.spicyR_test/collapsed/tables/spicy_unfiltered_r20.csv
 #           ~/VisHD/10.7.spicyR_test/collapsed/tables/spicy_unfiltered_r30.csv

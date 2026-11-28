@@ -5,10 +5,10 @@
 #SBATCH --mem=150G
 #SBATCH --time=5:00:00
 #SBATCH --job-name=deseq2_integrate
-#SBATCH --output="slurmout/5.3.integrate_DESeq2_deg-%j.out"
+#SBATCH --output="slurmout/5.3.1.integrate_DESeq2_deg-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
-#SBATCH --account=pawsey1424
+#SBATCH --account=pawsey1172
 #SBATCH --partition=work
 
 dir="${MYSCRATCH}"
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/5.3.integrate_DESeq2_deg.R
+  Rscript ~/VisHD/5.3.1.integrate_DESeq2_deg.R

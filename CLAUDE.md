@@ -31,24 +31,18 @@ Slurm logs go to `slurmout/`.
 
 ## Pipeline Steps
 
-Scripts are numbered by their order of execution:
+Stages 0–3 build the canonical stage-4 entry object (`LUT-245-XX/tumour_subclone_srt.qs2`):
 
 | Script | Purpose |
 |--------|---------|
-| `0.generate_srt.R` | Load raw 10X HDF5 + GeoJSON, build Seurat object with spatial coordinates and cell/nucleus areas; also generates 16µm binned object |
-| `0.1.category_annotation.R` | Initial category annotation |
-| `1.banksy.R` | BANKSY spatial clustering at λ=0.2 and λ=0.8 on SpaNorm-normalized data |
-| `2.ATAClone.R` | ATAClone CNV analysis on 16µm binned data using 10 Mbp genomic windows |
-| `2.infercnv_test.R` / `2.infercnv_ATAClone.R` | InferCNV CNV inference using tumour/normal cell labels |
-| `3.2.tumour_normal_expression.R` | Expression visualizations for tumour vs normal |
-| `4.1refine_subclones.R` | **Manual step** — hardcoded cluster→tumour/normal/subclone mappings per sample; run interactively |
-| `4.2infercnv_subclone.R` | InferCNV on refined subclones |
-| `4.convert_h5ad.R` | Export Seurat to `.h5ad` (AnnData) via MuDataSeurat |
-| `5.1.tumour_normal_split.R` | Subset tumour cells, re-run SpaNorm, BANKSY, module scoring |
-| `5.DT_deg.Rmd` | Differential expression and pathway enrichment (interactive Rmd) |
-| `6.celltype_annotation.R` | Cell type annotation |
-| `7.1.integration_cells.R` | Merge raw counts from all 8 slides, run scPearsonPCA (with and without batch correction by `slide`), compute archetype + tumour/normal module scores, export to `.h5ad`; outputs to `integration/` |
-| `LUT-245-XX/4.refine_cnv.Rmd` | Per-sample interactive CNV refinement notebook |
+| `0.1.generate_srt.R` (`runarray.slurm`) | Raw 10X HDF5 + GeoJSON → per-sample `raw_srt.qs` (needs `raw/LUT-*/outs`, purged Nov 2026) |
+| `1.1.integrate_raw.R` | Merge 8 `raw_srt.qs`, scPearsonPCA, modules → `1.1.integrate_raw_cell/integrated_pearson_srt.qs2` |
+| `1.3.integrate_tumour_normal_split.r` | Split the 1.1 integration into tumour / normal / `normal_cleaned_srt.qs2` |
+| `2.1.second_round_check.R` | Per-sample tumour_anno + cell-level InferCNV → `tumour_anno_srt2.qs2` |
+| `3.1.determine_subclone.r` | **Manual step** — hardcoded per-sample subclone calls from InferCNV dendrograms → `tumour_subclone_srt.qs2` |
+
+The legacy binned / ATAClone / `4.refine_cnv.Rmd` track and one-off redraw / diagnostic
+scripts are retired to `bin/` (Nov 2026 cleanup).
 
 ## tumour_anno Rerun DAG (stages 4–10)
 
@@ -72,33 +66,40 @@ tumour/normal splits before processing.
 |--------|------|-------|--------|
 | `4.1.tumour_split.R` | per-sample (1-8) | `tumour_subclone_srt.qs2` (keeps `Tumour`) | `tumour/tumour_srt.qs2` + `tumour/tumour.h5ad` |
 | `4.2.normal_split.R` | per-sample (1-8) | `tumour_subclone_srt.qs2` (keeps `Normal`) | `normal/normal_srt.qs2` |
-| `4.3.public_signature_exp.R` | per-sample (1-8) | `tumour_subclone_srt.qs2` (drops `Removed`) | `tumour_anno_srt_with_public_signatures.qs2` |
+| `4.3.public_signature_exp.R` | per-sample (1-8) | `tumour/tumour_srt.qs2` | `tumour/metabolism_KEGG_score.csv` (read by 5.4) + `tumour/{tumour_anno_srt_with_public_signatures,metabolism_srt}.qs2` |
 | `4.4.integrate_tumour_anno_srt.R` | run-once | all 8 `tumour/tumour_srt.qs2` | `4.4.integrate_tumour_anno/integrated_pearson_srt.qs2` (+`.h5ad`) |
-| `4.5.infercnv_tumour_anno.R` | run-once | `4.4.../integrated_pearson_srt.qs2` | InferCNV (**excluded** from rerun — needs a Normal reference the tumour-only integration lacks) |
 | `5.1.DT_deg.R` | per-sample (1-8) | `tumour/tumour_srt.qs2` | `tumour/deg_DTvsCB_*.Rds`, `enrich_*.Rds` |
 | `5.2.aggregate_DT_deg.R` | run-once | per-sample 5.1 `.Rds` | `5.2.aggregate_results/` |
-| `5.3.integrate_DESeq2_deg.R` | run-once | per-sample `tumour/tumour_srt.qs2` | `5.3.DESeq2_results/` (pseudobulk DESeq2) |
-| `5.4.tumour_expression_proportion.R` | run-once | `tumour/tumour_srt.qs2` + 5.3 results | `5.4.expression_proportion/` |
-| `6.1.archetypal_analysis_tumour.ipynb` | per-sample (1-8, `SAMPLE_IDX`) | `tumour/tumour.h5ad` | `tumour/archetype_result/` |
-| `6.2.archetype_downstream.R` | run-once | per-sample `archetype_result/` | `6.2.archetype_downstream_tumour/` |
-| `6.3.archetype_module_Jaccard.r` | run-once | 6.2 downstream outputs | archetype/`groupdeg`+`groupgene` module gene sets (canonical `groupdeg.rds` at `6.3.archetype_module_Jaccard/group_DEG_enrichment/cross_sample_summary/groupdeg.rds`, merged in-place by `6.4.merged_module_analysis.R`) |
-| `6.4.merged_module_analysis.R` / `6.4.2.merged_module_aggregate.R` | per-sample (1-8) / run-once | `tumour/tumour_srt.qs2` + 6.3 groupdeg | `6.4.merged_module_analysis/` |
+| `5.3.1.integrate_DESeq2_deg.R` | run-once | per-sample `tumour/tumour_srt.qs2` | `5.3.DESeq2_results/` (pseudobulk DESeq2) |
+| `5.4.1.tumour_expression_proportion.R` | run-once | `tumour/tumour_srt.qs2` + 5.3 results | `5.4.expression_proportion/` |
+| `6.1.archetypal_analysis_tumour_{DT,CB}.ipynb` (`run_6.1_DT` / `run_6.1_CB`) | per-sample (1-8, `SAMPLE_IDX`) | `tumour/tumour.h5ad` (DT / CB cells) | `6.1.DT_archetype/{s}/`, `6.1.CB_archetype/{s}/` (the all-tumour track is retired to `bin/`) |
+| `6.2.DT_archetype_downstream.R` (`run_6.2.slurm`) / `6.2.CB_…` (`run_6.2_CB.slurm`) | run-once | `6.1.{DT_,CB_}archetype/{s}/` + `tumour_srt.qs2` | `6.2.archetype_downstream_tumour_{DT,CB}/` incl. `archetype_group_DE_MAST*` (per-sample FindAllMarkers MAST between argmax archetype groups) |
+| `6.3.1.archetype_module_Jaccard.r` | run-once | DT + CB 6.2 MAST tables + 6.1 DT/CB archetype expression | `merged_module_key.csv` (DT-1..5 + CB-only); canonical `groupdeg.rds` at `6.3.archetype_module_Jaccard/group_DEG_enrichment/cross_sample_summary/groupdeg.rds` (merged in-place by 6.4.1). Its `groupgene.csv` write is commented out — 6.3.2 reads the frozen Aug-21 `groupgene.csv` |
+| `6.3.2.clean_groupgene.R` | run-once | `6.3…/groupgene.csv` + `merged_module_key.csv` + `tumour_srt.qs2` | **`6.3.archetype_module_Jaccard/clean_groupgene/groupgene_clean.Rds`** — the module gene sets read by 6.4.x, 7.4.1, 9.x, 10.x |
+| `6.4.1.merged_module_analysis.R` / `6.4.2.merged_module_aggregate.R` (→ 6.4.3 GSEA → 6.4.4 pathway figures) | per-sample (1-8) / run-once | `tumour/tumour_srt.qs2` + `groupgene_clean.Rds` + groupdeg | `6.4.merged_module_analysis/` |
 | `6.5.integrate_tumour_archetype.ipynb` | run-once | `4.4.../integrated_tumour_anno.h5ad` | `6.5.integrate_tumour_archetype/` |
 | `6.6.archetype_visualisation.R` | run-once | `4.4.../integrated_pearson_srt.qs2` + 6.5 csv | `6.5.integrate_tumour_archetype/viz/` |
 | `7.1.normalcell_integration_pearson.r` | run-once | all 8 `normal/normal_srt.qs2` | `7.1.normal_cell_integration/integrated_pearson_srt2.qs2` (+`.h5ad`) |
 | `7.2.infercnv_check.R` | run-once | `7.1.../integrated_pearson_srt2.qs2` | InferCNV check (read-only) |
-| `7.3.normalcell_integration_scvi.r` | run-once | all 8 `normal/normal_srt.qs2` | scVI normal integration (alternative to 7.1) |
+| `7.4.1.tumour_integration_pearson.R` (→ 7.4.2, 7.4.3 module FeaturePlots, 7.4.4 AR/FOLH1 correlation, 9.6) | run-once | all 8 `tumour/tumour_srt.qs2` + `groupgene_clean.Rds` | `7.4.tumour_integration_pearson/integrated_pearson_srt.qs2` (module UCell + binarisation) |
 | `8.1.scimilarity_check.R` | run-once | `7.1.../integrated_pearson_srt2.qs2` + SCimilarity hints | `8.1.scimilarity_check/normal_srt_annotated.qs2` |
 | `8.2.DEG_cluster_annotation.R` | run-once | `8.1.../normal_srt_annotated.qs2` | `8.2.DEG_cluster_annotation/normal_srt_DEcluster.qs2` |
 | `8.3.additional_visual.R` | run-once | `8.2.../normal_srt_DEcluster.qs2` | extra cluster visuals (chained after 8.2) |
 | `8.4.final_clear_normal_integration.R` | run-once | `8.2.../normal_srt_DEcluster.qs2` | `8.4.final_clear_normal_integration/normal_srt_final_anno.qs2` (+`final_annotation.csv`) |
-| `8.5.additional_analysis.R` | run-once | `8.4.../normal_srt_final_anno.qs2` | final-annotation analysis / viz |
-| `8.6.final_clear_normal_persample.R` | per-sample (1-8) | `normal/normal_srt.qs2` + 8.4 `final_annotation.csv` | `normal/normal_anno_srt.qs2` |
+| `8.5.1.additional_analysis.R` | run-once | `8.4.../normal_srt_final_anno.qs2` | final-annotation analysis / viz; adds `general_layer` in place |
+| `8.5.3.refined_subtype_recluster.R` | run-once | 8.4 object + `8.5.normal_cell_subtypes/integrated_refined_annotation.csv` | `8.5.3.refined_subtype_recluster/normal_srt_refined_recluster.qs2` |
+| `8.6.final_clear_normal_persample.R` | per-sample (1-8) | 8.5.4 object + `normal/normal_srt.qs2` (falls back to updating `normal_anno_srt.qs2` in place) | `normal/normal_anno_srt.qs2` |
+| `8.7.integrate_normal_anno.R` | run-once | all 8 `normal/normal_anno_srt.qs2` | rebuilds the 8.4 object (`8.4…/normal_srt_final_anno.qs2`) if missing — recovery path |
+| `8.8.normal_DT_vs_CB_DESeq2.R` | run-once | 8.4 object | `8.8.normal_DT_vs_CB_DESeq2/` |
+
+**8.1 → 8.4 are frozen:** their inputs (7.1/8.1/8.2 objects) are purged and 8.4's
+hardcoded `cluster_map` is tied to a lost clustering, so do not rerun them; the 8.4
+object is canonical (rebuild via 8.7). `8.update_cell_identity.r` holds the canonical labels.
 | `9.1.per_sample_tumour_normal.R` | per-sample (1-8) | `tumour/tumour_srt.qs2` + `normal/normal_anno_srt.qs2` + `tumour_subclone_srt.qs2` | `tumour_normal_anno_srt.qs2` |
 | `9.2.per_sample_visual.R` | per-sample (1-8) | `tumour_normal_anno_srt.qs2` | per-sample visuals |
 | `9.3.aggreate_cell_composition_analysis.R` | run-once | all 8 `tumour_normal_anno_srt.qs2` | `9.3.aggregate_cell_composition/` |
 | `9.4.tumour_normal_integration.R` | run-once | all 8 `tumour_normal_anno_srt.qs2` | `9.4.tumour_normal_integration/integrated_pearson_srt.qs2` |
-| `9.5.integrative_infercnv.r` | run-once | `9.4.tumour_normal_integration/...` | InferCNV on the integrated object |
+| `9.5.1.integrative_infercnv.r` | run-once | `9.4.tumour_normal_integration/...` | InferCNV on the integrated object |
 | `10.1.Statial.R` | run-once | all 8 `tumour_normal_anno_srt.qs2` | `combined_sce.qs2` (Statial Kontextual + SpatioMark) |
 
 Stage groups: **7** = normal-cell integration, **8** = normal annotation, **9** =
@@ -108,22 +109,24 @@ tumour/normal combined, **10** = spatial statistics.
 wave are mutually independent and run in parallel):
 
 ```
-Wave 1:  4.1 · 4.2 · 4.3                                   (entry; array 1-8)
-Wave 2:  4.4 · 5.1 · 5.3 · 6.1 ← 4.1 ;  7.1 · 7.3 ← 4.2
-Wave 3:  5.2 ← 5.1 ; 5.4 ← 5.3 ; 6.2 ← 6.1 ; 6.5 ← 4.4 ; 7.2 · 8.1 ← 7.1
-Wave 4:  6.3 ← 6.2 ; 6.6 ← 6.5 ; 8.2 ← 8.1
-Wave 5:  6.4 ← 6.3 ; 8.3 · 8.4 ← 8.2
-Wave 6:  8.5 · 8.6 ← 8.4
+Wave 1:  4.1 · 4.2                                         (entry; array 1-8)
+Wave 2:  4.3 · 4.4 · 5.1 · 5.3.1 · 6.1 ← 4.1 ;  7.1 ← 4.2
+Wave 3:  5.2 ← 5.1 ; 5.4.1 → 5.4.2 · 5.4.3 ← 5.3.1 + 4.3 ; 6.2 ← 6.1 ; 6.5 ← 4.4 ; 7.2 · 8.1 ← 7.1
+Wave 4:  6.3.1 ← 6.2 ; 6.6 ← 6.5 ; 8.2 ← 8.1
+Wave 5:  6.3.2 ← 6.3.1 ; 8.3 · 8.4 ← 8.2
+Wave 5b: 6.4.1 → 6.4.2 → 6.4.3 → 6.4.4 ; 7.4.1 ← 6.3.2 ; 7.4.2 · 7.4.3 · 7.4.4 ← 7.4.1
+Wave 6:  8.5.1 → 8.5.3 → 8.6 ← 8.4   (8.5.2 optional)
 Wave 7:  9.1 ← 4.1 + 8.6                                   (per-sample; array 1-8)
 Wave 8:  9.2 · 9.3 · 9.4 · 10.1 ← 9.1
-Wave 9:  9.5 ← 9.4
+Wave 9:  9.5.1 · 9.5.2 ← 9.4
+Wave 10: 10.3 → 10.4.1 → 10.4.2 → 10.4.3 · 10.8 ; 10.5.1 → 10.5.2 ; 10.6.1 + 10.3 → 10.6.2 → 10.6.3 · 10.6.4 ; 10.7.1 → 10.7.2 → 10.7.3 · 10.7.4
 ```
 
-Critical paths: normal `4.2 → 7.1 → 8.1 → 8.2 → 8.4 → 8.6 → 9.1`; tumour
-`4.1 → 4.4 → 6.5 → 6.6`; combined `9.1 → 9.4 → 9.5`.
+Critical paths: normal `4.2 → 7.1 → 8.1 → 8.2 → 8.4 → 8.5.1 → 8.5.3 → 8.6 → 9.1` (8.1–8.4 frozen);
+tumour modules `4.1 → 6.1 → 6.2 → 6.3.1 → 6.3.2 → 6.4.1 / 7.4.1`; combined `9.1 → 9.4 → 9.5.1`.
 
 **Slurm wrapper resource tiers** (`run_<step>.slurm`, `--partition=work --account=pawsey1172`):
-- **Single object / per-sample** (4.1, 4.2, 4.3, 5.1, 6.1, 8.6, 9.1, 9.2): 80G / 1 cpu / 3 h, `--array=1-8`
+- **Single object / per-sample** (4.1, 4.2, 4.3, 5.1, 6.1, 6.4.1, 8.6, 9.1, 9.2): 80G / 1 cpu / 3 h, `--array=1-8`
 - **Integrative** (4.4, 5.3, 7.1, 8.1, 9.4): 150G / 4 cpu / 5 h  (6.5 = 200G; 8.1 SCimilarity is the most OOM-prone)
 - **Visualization / lightweight** (5.2, 5.4, 6.2, 6.4, 6.6, 8.3, 8.5, 9.3): 50G / 1 cpu / 1 h
 

@@ -5,11 +5,11 @@
 #SBATCH --mem=80G
 #SBATCH --time=3:00:00
 #SBATCH --job-name=clean_groupgene
-#SBATCH --output="slurmout/6.3.1.clean_groupgene-%j.out"
+#SBATCH --output="slurmout/6.3.2.clean_groupgene-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --partition=work
-#SBATCH --account=pawsey1424
+#SBATCH --account=pawsey1172
 
 dir="${MYSCRATCH}"
 image="docker://swweng/spatial:4.5v6"
@@ -31,4 +31,4 @@ singularity exec -c \
 -B ${dir}:$HOME \
 -B ${tmp_dir}:/var \
 ${imagename} \
-Rscript ~/VisHD/6.3.1.clean_groupgene.R
+Rscript ~/VisHD/6.3.2.clean_groupgene.R

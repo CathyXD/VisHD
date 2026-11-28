@@ -1,12 +1,12 @@
 #!/usr/bin/env Rscript
-# 10.7.2.signifPlot_r20.R   (run after 10.7.spicyR_test.R in modes detailed, DT-1..5, DT-1neg..5neg)
+# 10.7.3.signifPlot_r20.R   (run after 10.7.2.spicyR_test.R in modes detailed, DT-1..5, DT-1neg..5neg)
 # Two clipped spicyR::signifPlot at r = 20 µm, drawn from the filtered tables (fdr = FALSE, raw p):
 #   1. normal -> normal cell types only (9x9), from detailed/
 #   2. all signatures aggregated: normal cell types -> tumour populations
 #      Tumour DT-1+..DT-5+ and DT-1-..DT-5- (9x10), from DT-k/ and DT-kneg/
 # Outputs: ~/VisHD/10.7.spicyR_test/signifPlot_r20/{normal_to_normal_r20.png,normal_to_tumour_signatures_r20.png}
 #
-#   Rscript 10.7.2.signifPlot_r20.R      (R >= 4.6 image, same as 10.7.spicyR_test.R)
+#   Rscript 10.7.3.signifPlot_r20.R      (R >= 4.6 image, same as 10.7.2.spicyR_test.R)
 
 .libPaths(c("~/R_Library/4.6", .libPaths()))
 suppressPackageStartupMessages(library(ggplot2))

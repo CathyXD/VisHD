@@ -213,7 +213,7 @@ cat("Module scores added. Meta.data columns:", ncol(srt@meta.data), "\n")
 
 # ── A6. Module_group annotation ────────────────────────────────────────────────
 # Binarise each groupdeg UCell score (GMM threshold via binarise_expression(),
-# same approach as 6.4.merged_module_analysis.R) and combine the per-cell "pos"
+# same approach as 6.4.1.merged_module_analysis.R) and combine the per-cell "pos"
 # calls into one combo label (e.g. "DT-1", "DT-1/DT-3", "Neg"). Normal cells get
 # "Normal"; tumour cells with no scorable groupdeg genes fall back to "Unscored".
 group_levels <- c("Neg", group_combos)

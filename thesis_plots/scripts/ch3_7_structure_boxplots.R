@@ -3,7 +3,7 @@
 # Purpose: Thesis Chapter 3, section 7 — tumour-border structure boxplots
 #          (structure proportion, tumour signature positivity, normal cell-type
 #          proportion between CoI structures). Re-plotted from the saved per-slide
-#          and test tables of 10.4.aggregate_tumour_border.R; statistics are NOT
+#          and test tables of 10.4.1.aggregate_tumour_border.R; statistics are NOT
 #          recomputed — the p / BH-adjusted p labels come from the saved CSVs.
 #
 # Reproduces (10.4.tumour_border_aggregate/structure_boxplots/*.png):

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 10.7.1.export_cells_spicyR.R   (run-once, all 8 samples; runs in the R 4.5 spatial image)
 # Flatten the per-sample tumour_normal_anno_srt.qs2 objects into one plain cell table
-# for 10.7.spicyR_test.R, which needs R >= 4.6 (spicyR devel) and so cannot load Seurat.
+# for 10.7.2.spicyR_test.R, which needs R >= 4.6 (spicyR devel) and so cannot load Seurat.
 #
 # Output: ~/VisHD/10.7.spicyR_test/cells_table.rds
 #   data.frame: cellType (final_annotation), condition (CB/DT), subject (slide),
@@ -17,7 +17,7 @@ suppressPackageStartupMessages({
 
 setwd("~/VisHD")
 
-UM_PER_PX <- 0.29     # approximate; same as 10.1.Statial.R / 10.5.SPIAT_colocalization.R
+UM_PER_PX <- 0.29     # approximate; same as 10.1.Statial.R / 10.5.1.SPIAT_colocalization.R
 out_dir <- "~/VisHD/10.7.spicyR_test"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 

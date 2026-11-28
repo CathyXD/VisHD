@@ -5,10 +5,10 @@
 #SBATCH --mem=50G
 #SBATCH --time=1:00:00
 #SBATCH --job-name=expr_proportion
-#SBATCH --output="slurmout/5.4.tumour_expression_proportion-%j.out"
+#SBATCH --output="slurmout/5.4.1.tumour_expression_proportion-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
-#SBATCH --account=pawsey1424
+#SBATCH --account=pawsey1172
 #SBATCH --partition=work
 
 dir="${MYSCRATCH}"
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/5.4.tumour_expression_proportion.R
+  Rscript ~/VisHD/5.4.1.tumour_expression_proportion.R

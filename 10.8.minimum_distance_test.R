@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.8.minimum_distance_test.R   (run-once, after 10.4.aggregate_tumour_border.R)
+# 10.8.minimum_distance_test.R   (run-once, after 10.4.1.aggregate_tumour_border.R)
 # Directional nearest-neighbour distance between cell types, per slide x CB/DT:
 # for every "from" normal cell type A and "to" cell type B (normal types + Tumour,
 # all tumour cells labelled "Tumour"), the mean over A cells of the distance to the

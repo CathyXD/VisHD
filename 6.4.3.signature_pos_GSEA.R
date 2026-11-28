@@ -1,12 +1,12 @@
 #!/usr/bin/env Rscript
-# 6.4.2.0.signature_pos_GSEA.R   (run-once, after 6.4.2.merged_module_aggregate.R)
+# 6.4.3.signature_pos_GSEA.R   (run-once, after 6.4.2.merged_module_aggregate.R)
 # Standalone GSEA for the per-module pseudobulk DESeq2 (pos vs neg), split out of
 # 6.4.2.merged_module_aggregate.R. Ranks ALL tested genes by the Wald stat (not just padj < 0.05
 # genes) and keeps every pathway (pvalueCutoff = 1); apply the p.adjust cutoff downstream.
 #
 # Reads:  ~/VisHD/6.4.merged_module_analysis/DESeq2_signature_pos/DT_*/deseq2_res_pos_vs_neg.Rds
 # Writes: DT_*/enrich_pos_vs_neg.Rds, DT_*/png/GSEA_pos_vs_neg_dotplot.pdf
-# Then run 6.4.2.2.DESeq2_signature_top_pathways.R to redraw the top-pathway figure.
+# Then run 6.4.4.DESeq2_signature_top_pathways.R to redraw the top-pathway figure.
 
 suppressPackageStartupMessages({
   library(tidyverse)

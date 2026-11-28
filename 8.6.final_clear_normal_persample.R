@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 8.6.final_clear_normal_persample.R
 # Per-sample propagation of the final normal annotation (array 1-8). Reads the
-# refined object written by 8.5.4.refined_subtype_recluster.R, attaches its
+# refined object written by 8.5.3.refined_subtype_recluster.R, attaches its
 # general-layer `final_annotation` AND its `refined_subtype_pearson` call to
 # that sample's normal_srt.qs2 by bare-barcode match, drops the
 # unmatched/"Removed" cells, re-embeds the cleaned subset (SpaNorm + Pearson
@@ -26,7 +26,7 @@ suppressPackageStartupMessages({
 source("~/VisHD/functions.R")   # do.spanorm(), do.pearson_pca()
 options(future.globals.maxSize = 8 * 1024^3)
 
-refined_srt_path <- path.expand("~/VisHD/8.5.4.refined_subtype_recluster/normal_srt_refined_recluster.qs2")
+refined_srt_path <- path.expand("~/VisHD/8.5.3.refined_subtype_recluster/normal_srt_refined_recluster.qs2")
 
 # ── DimPlot palette helper (removed/unknown in grey) ──────────────────────────
 final_palette <- function(v, grey_level = "Removed") {
@@ -44,7 +44,7 @@ sample_idx <- as.numeric(args[1])
 
 if (!file.exists(refined_srt_path))
   stop("Refined subtype object not found: ", refined_srt_path,
-       "\nRun the integrative stage first: Rscript 8.5.4.refined_subtype_recluster.R")
+       "\nRun the integrative stage first: Rscript 8.5.3.refined_subtype_recluster.R")
 
 paths <- system("realpath ~/VisHD/LUT-245-*/", intern = TRUE)
 path  <- paths[sample_idx]

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 5.4.tumour_expression_proportion.R
+# 5.4.1.tumour_expression_proportion.R
 # Per-gene proportion of cells with positive expression (counts > 0):
 # DT vs CB across all tumour samples.
 # Output: bar plots (positive proportion per sample x category) and
@@ -464,7 +464,7 @@ plot_signature_heatmap(filter(gene_pseudobulk, item %in% sen_genes), "Senescence
 plot_signature_heatmap(met_pseudobulk, "Metabolism")
 plot_signature_heatmap(sig_pseudobulk, "Signature_scores", names(signature_panels))
 
-# (average-expression boxplots of whole gene sets are now AUCell-based: see 5.4.4.geneset_AUCell.R)
+# (average-expression boxplots of whole gene sets are now AUCell-based: see 5.4.2.geneset_AUCell.R)
 
 # ── Panel: per-sample mean signature scores, CB vs DT (paired lines + paired Wilcoxon) ──
 # Signature score = AddModuleScore (SpaNorm) per cell; mean over cells per sample x category.

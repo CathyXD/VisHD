@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""10.6.3.COZI_structure.py   (per-sample 1-8, then `compare` run-once)
+"""10.6.4.COZI_structure.py   (per-sample 1-8, then `compare` run-once)
 
 COZI neighbour preference by tumour-border zone (10.3 SPIAT Structure, merged as in 10.4), within
 each CB / DT tissue piece. Each raw 10.3 Structure holds only tumour or only normal cells, so a
@@ -8,7 +8,7 @@ tumour region is paired with its normal counterpart to give zones that hold both
   Margin  Peripheral (Border + External.margin) + Peripheral.CoI (External.margin.CoI)
   Distal  Outside                               + Stromal.CoI
 The kNN graph is rebuilt within each slide x CB/DT x zone stratum; settings as in
-10.6.COZI_conditional_score.py. Tumour is one label; normal cells by layer or by subtype.
+10.6.2.COZI_conditional_score.py. Tumour is one label; normal cells by layer or by subtype.
 
 Outputs under ~/VisHD/10.6.COZI_conditional_score/structure/:
   per_sample_tables/<slide>_<annotation>.csv   one row per CB/DT x zone x A x B
@@ -16,8 +16,8 @@ Outputs under ~/VisHD/10.6.COZI_conditional_score/structure/:
   zone_summary_<annotation>.csv                per CB/DT(+All) x zone x pair: mean z, cond_ratio, n units
   zone_tests_<annotation>.csv                  paired Wilcoxon between zones (units = slide x CB/DT)
 
-  python 10.6.3.COZI_structure.py <sample-index 1-8>
-  python 10.6.3.COZI_structure.py compare
+  python 10.6.4.COZI_structure.py <sample-index 1-8>
+  python 10.6.4.COZI_structure.py compare
 """
 import importlib.util
 import sys
@@ -29,7 +29,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 _spec = importlib.util.spec_from_file_location(
-    "cozi106", Path(__file__).with_name("10.6.COZI_conditional_score.py"))
+    "cozi106", Path(__file__).with_name("10.6.2.COZI_conditional_score.py"))
 c106 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(c106)
 

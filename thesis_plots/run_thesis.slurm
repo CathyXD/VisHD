@@ -2,7 +2,7 @@
 # Run one thesis_plots chapter script inside a container.
 #   cd ~/VisHD && sbatch --mem=150G --time=3:00:00 thesis_plots/run_thesis.slurm scripts/ch3_2_overview.R
 # ($1 = path relative to ~/VisHD/thesis_plots). Scripts needing spicyR use the
-# Bioconductor devel image (as 10.7.spicyR_test.R did):
+# Bioconductor devel image (as 10.7.2.spicyR_test.R did):
 #   IMAGE=docker://bioconductor/bioconductor_docker:devel-R-4.6.1 sbatch ...
 #SBATCH --ntasks=1
 #SBATCH --nodes=1

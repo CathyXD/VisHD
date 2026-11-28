@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.7.spicyR_test.R   (run-once, all 8 samples)
+# 10.7.2.spicyR_test.R   (run-once, all 8 samples)
 # spicyR test of cell-type co-localisation change CB (pre-) vs DT (post-treatment).
 #
 #   * pairing   = slide (LUT-245-XX) enters as a covariate (`slide`), each slide x condition
@@ -39,7 +39,7 @@
 #       run in the dhi.io/r-base:4 image with spicyR installed in ~/R_Library/4.6
 #       (see run_10.7.0.install.slurm). Run 10.7.1.export_cells_spicyR.R first.
 #
-#   Rscript 10.7.spicyR_test.R [detailed|collapsed|DT-1..DT-5|DT-1neg..DT-5neg]
+#   Rscript 10.7.2.spicyR_test.R [detailed|collapsed|DT-1..DT-5|DT-1neg..DT-5neg]
 #     detailed  (default) full normal annotation + detailed tumour group labels, all pairs
 #     collapsed every "Tumour ..." label -> "Tumour"; tests normal cell type -> Tumour only
 #     DT-1..DT-5 tumour cells split into "Tumour DT-k+" / "Tumour DT-k-" by signature positivity

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 8.5.4.refined_subtype_recluster.R
+# 8.5.3.refined_subtype_recluster.R
 # Maps 8.5.3's per-cell refined subtype/status calls back onto the full
 # 8-sample normal-cell object, visualizes them on the existing clustering,
 # drops cells flagged contaminant/unresolved by either method, re-preprocesses
@@ -16,8 +16,8 @@
 #   8.4.final_clear_normal_integration/normal_srt_final_anno.qs2
 #   8.5.normal_cell_subtypes/refined_tables/integrated_refined_annotation.csv
 # Writes:
-#   8.5.4.refined_subtype_recluster/normal_srt_refined_recluster.qs2
-#   8.5.4.refined_subtype_recluster/png/*.png
+#   8.5.3.refined_subtype_recluster/normal_srt_refined_recluster.qs2
+#   8.5.3.refined_subtype_recluster/png/*.png
 
 suppressPackageStartupMessages({
   library(Seurat)
@@ -33,7 +33,7 @@ options(future.globals.maxSize = 8 * 1024^3)
 
 in_srt      <- path.expand("~/VisHD/8.4.final_clear_normal_integration/normal_srt_final_anno.qs2")
 refined_csv <- path.expand("~/VisHD/8.5.normal_cell_subtypes/refined_tables/integrated_refined_annotation.csv")
-out_dir     <- path.expand("~/VisHD/8.5.4.refined_subtype_recluster")
+out_dir     <- path.expand("~/VisHD/8.5.3.refined_subtype_recluster")
 png_dir     <- file.path(out_dir, "png")
 dir.create(png_dir, showWarnings = FALSE, recursive = TRUE)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 5.3.integrate_DESeq2_deg.R
+# 5.3.1.integrate_DESeq2_deg.R
 # Cross-sample pseudobulk DESeq2: DT vs CB across all tumour samples.
 # Pseudobulk unit = sample x subclone x category.
 # Model: ~sample_subclone + category  (sample_subclone = paired blocking factor).
@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 })
 source("~/VisHD/functions.R")
 
-source(path.expand("~/VisHD/5.3.volcano_plot.R"))   # plot_deseq_volcano()
+source(path.expand("~/VisHD/5.3.0.volcano_plot.R"))   # plot_deseq_volcano()
 # ── Config ────────────────────────────────────────────────────────────────────
 samples  <- c("LUT-245-07", "LUT-245-09", "LUT-245-10", "LUT-245-11",
               "LUT-245-15", "LUT-245-16", "LUT-245-17", "LUT-245-20")
@@ -194,7 +194,7 @@ p_pca <- ggplot(pca_data, aes(PC1, PC2,
 ggsave(file.path(png_dir, "1_PCA_pseudobulk.png"),
        p_pca, width = 9, height = 6, dpi = 200)
 
-# 5b. Volcano plot (shared style, see 5.3.volcano_plot.R)
+# 5b. Volcano plot (shared style, see 5.3.0.volcano_plot.R)
 plot_deseq_volcano(res_df, file.path(png_dir, "2_volcano_DT_vs_CB.png"),
                    "DT vs CB - pseudobulk DESeq2, paired by sample and subclone", pos = "DT", neg = "CB")
 
@@ -516,7 +516,7 @@ if (nrow(pb_meta_s) < 4) {
   ggsave(file.path(png_dir_s, "1_PCA_pseudobulk.png"),
          p_pca_s, width = 9, height = 6, dpi = 200)
 
-  # Volcano (shared style, see 5.3.volcano_plot.R)
+  # Volcano (shared style, see 5.3.0.volcano_plot.R)
   plot_deseq_volcano(res_s_df, file.path(png_dir_s, "2_volcano_DT_vs_CB.png"),
                      "DT vs CB - pseudobulk DESeq2, paired by sample", pos = "DT", neg = "CB")
 
@@ -797,7 +797,7 @@ if (length(unique(pb_meta_dt$cohort)) < 2 || ncol(pb_counts_dt) < 4) {
   ggsave(file.path(png_dir, "7_PCA_cohortB_vs_A_DT.png"),
          p_pca_co, width = 9, height = 6, dpi = 200)
 
-  # 9b. Volcano (shared style, see 5.3.volcano_plot.R)
+  # 9b. Volcano (shared style, see 5.3.0.volcano_plot.R)
   plot_deseq_volcano(res_co_df, file.path(png_dir, "8_volcano_cohortB_vs_A_DT.png"),
                      "Cohort B (2 cycles) vs A (1 cycle) - DT pseudobulk DESeq2, paired subset", pos = "B", neg = "A")
 
@@ -954,7 +954,7 @@ run_unpaired_block <- function(counts, meta, group_var, contrast,
     theme_classic()
   ggsave(file.path(pdir, "1_PCA.png"), p_pca, width = 9, height = 6, dpi = 200)
 
-  # Volcano (shared style, see 5.3.volcano_plot.R)
+  # Volcano (shared style, see 5.3.0.volcano_plot.R)
   plot_deseq_volcano(res_df, file.path(pdir, "2_volcano.png"),
                      paste0(title_tag, " - pseudobulk DESeq2"), pos = contrast[2], neg = contrast[3])
 

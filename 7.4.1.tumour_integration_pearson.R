@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 7.4.tumour_integration_pearson.R   (run-once)
+# 7.4.1.tumour_integration_pearson.R   (run-once)
 # Integrates tumour cells across all 8 slides (mirrors
 # 7.1.normalcell_integration_pearson.r but on `tumour/tumour_srt.qs2`),
 # running Pearson-residual PCA both without and with slide-batch correction.
@@ -15,7 +15,7 @@
 #             + ImageFeaturePlot_*.png
 #           groupdeg_binarisation/                                (QC for groupdeg_pos)
 #
-#   Rscript 7.4.tumour_integration_pearson.R
+#   Rscript 7.4.1.tumour_integration_pearson.R
 
 suppressPackageStartupMessages({
   library(Seurat)

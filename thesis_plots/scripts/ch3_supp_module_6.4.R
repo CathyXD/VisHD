@@ -10,12 +10,12 @@
 #                 (points coloured by slide) and per slide (points coloured by Pre/Post)
 #
 # Reproduces (all under ~/VisHD/6.4.merged_module_analysis/):
-#   DESeq2_signature_pos/archetype_enrichment_per_module.png          (6.4.2.2.DESeq2_signature_top_pathways.R)
-#   DESeq2_signature_pos/top_metaprogram_top3pos_top3neg_per_module.png (6.4.2.2.DESeq2_signature_top_pathways.R)
+#   DESeq2_signature_pos/archetype_enrichment_per_module.png          (6.4.4.DESeq2_signature_top_pathways.R)
+#   DESeq2_signature_pos/top_metaprogram_top3pos_top3neg_per_module.png (6.4.4.DESeq2_signature_top_pathways.R)
 #   boxplots/boxplot_positivity_by_category.png                        (6.4.2.merged_module_aggregate.R)
-#   correlation/boxplot_module_by_{AR,FOLH1}_status.png                (6.4.4.signature_AR_FOLH1_correlation.R)
-#   correlation/scatter_module_vs_{AR,FOLH1}_excl_zero.png             (6.4.4.signature_AR_FOLH1_correlation.R)
-#   correlation/scatter_module_vs_{AR,FOLH1}_by_slide_excl_zero.png    (6.4.4.signature_AR_FOLH1_correlation.R)
+#   7.4.4.signature_AR_FOLH1_correlation/boxplot_module_by_{AR,FOLH1}_status.png                (7.4.4.signature_AR_FOLH1_correlation.R)
+#   7.4.4.signature_AR_FOLH1_correlation/scatter_module_vs_{AR,FOLH1}_excl_zero.png             (7.4.4.signature_AR_FOLH1_correlation.R)
+#   7.4.4.signature_AR_FOLH1_correlation/scatter_module_vs_{AR,FOLH1}_by_slide_excl_zero.png    (7.4.4.signature_AR_FOLH1_correlation.R)
 #
 # Input   : ~/VisHD/6.4.merged_module_analysis/DESeq2_signature_pos/archetype_enrichment_per_module.csv
 #           ~/VisHD/6.4.merged_module_analysis/DESeq2_signature_pos/top_metaprogram_top3pos_top3neg_per_module.csv
@@ -49,7 +49,7 @@ out <- chapter_dir(sec)
 V   <- path.expand("~/VisHD")
 mods <- names(pal_module)                                    # DT-1..DT-5
 
-# Gene-status fill (expression == 0 vs > 0), as 6.4.4 pos_pal
+# Gene-status fill (expression == 0 vs > 0), as 7.4.4 pos_pal
 # Gene-status colours: pal_gene_status (00_palettes.R)
 
 # ── (a)/(b) GSEA bar charts (modules stacked vertically) ─────────────────────
@@ -133,7 +133,7 @@ save_thesis(p, file.path(out, "boxplot_module_positivity_pre_post.pdf"), 12, 7)
 save_source(pos, sec, "boxplot_module_positivity_pre_post")
 save_source(st, sec, "boxplot_module_positivity_pre_post_stats")
 
-# ── per-cell UCell + AR/FOLH1 (as 6.4.4) ─────────────────────────────────────
+# ── per-cell UCell + AR/FOLH1 (as 7.4.4) ─────────────────────────────────────
 srt <- qs_read(file.path(V, "7.4.tumour_integration_pearson/integrated_pearson_srt.qs2"))
 ucell_cols <- grep("_gd_UCell$", colnames(srt@meta.data), value = TRUE)
 cells <- data.frame(slide = as.character(srt$slide), cell = as.character(srt$cell),
@@ -162,7 +162,7 @@ fmt_p <- function(p) ifelse(p < 0.001, sprintf("%.1e", p), sprintf("%.3f", p))
 for (g in c("AR", "FOLH1")) {
   col <- paste0("expr_", g)
 
-  # (d) per-sample mean UCell in gene-negative vs -positive cells; unpaired Wilcoxon (as 6.4.4)
+  # (d) per-sample mean UCell in gene-negative vs -positive cells; unpaired Wilcoxon (as 7.4.4)
   b <- corr_long %>%
     mutate(status = factor(ifelse(.data[[col]] == 0, "Negative", "Positive"), levels = c("Negative", "Positive"))) %>%
     group_by(slide, category, module, status) %>% summarise(score = mean(score), n_cells = n(), .groups = "drop")
@@ -187,7 +187,7 @@ for (g in c("AR", "FOLH1")) {
   save_thesis(p, file.path(out, paste0(nm, ".pdf")), 16, 6)
   save_source(b, sec, nm); save_source(bst, sec, paste0(nm, "_stats"))
 
-  # (e) scatter, zero excluded; x jittered for display only (few discrete levels), as 6.4.4
+  # (e) scatter, zero excluded; x jittered for display only (few discrete levels), as 7.4.4
   d <- corr_long %>% filter(.data[[col]] > 0) %>% select(slide, cell, category, module, all_of(col), score)
   jit <- position_jitter(width = 0.15, height = 0, seed = 1)
 

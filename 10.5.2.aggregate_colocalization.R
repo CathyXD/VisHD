@@ -1,18 +1,18 @@
 #!/usr/bin/env Rscript
-# 10.6.aggregate_colocalization.R   (run-once)
+# 10.5.2.aggregate_colocalization.R   (run-once)
 # Aggregates the per-sample Cross-K curves + AUC from
-# 10.5.SPIAT_colocalization.R into one grid figure: rows = cell type,
+# 10.5.1.SPIAT_colocalization.R into one grid figure: rows = cell type,
 # columns = sample, each panel showing the observed vs. theoretical Cross-K
 # curve for that (sample, cell type) pair with its Cross-K AUC annotated.
 #
 # Reads:  ~/VisHD/10.5.tumour_colocalization/per_sample_tables/<slide>_crossK_summary.csv
 #         ~/VisHD/10.5.tumour_colocalization/per_sample_crossK/<slide>_<cell_type>_crossK.csv
-# Writes: ~/VisHD/10.6.aggregate_colocalization/
+# Writes: ~/VisHD/10.5.2.aggregate_colocalization/
 #           combined_tables/all_samples_crossK_summary.csv
 #           combined_tables/all_samples_crossK_curves.csv
 #           crossK_grid.png
 #
-#   Rscript 10.6.aggregate_colocalization.R
+#   Rscript 10.5.2.aggregate_colocalization.R
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -22,7 +22,7 @@ suppressPackageStartupMessages({
 src_summary_dir <- "~/VisHD/10.5.tumour_colocalization/per_sample_tables"
 src_crossk_dir  <- "~/VisHD/10.5.tumour_colocalization/per_sample_crossK"
 
-out_dir <- "~/VisHD/10.6.aggregate_colocalization"
+out_dir <- "~/VisHD/10.5.2.aggregate_colocalization"
 tbl_dir <- file.path(out_dir, "combined_tables")
 dir.create(tbl_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -43,7 +43,7 @@ read_summary <- function(s) {
 all_auc <- do.call(rbind, lapply(samples, read_summary))
 if (is.null(all_auc) || !nrow(all_auc))
   stop("No crossK_summary.csv files found under ", src_summary_dir,
-       " — run 10.5.SPIAT_colocalization.R first.")
+       " — run 10.5.1.SPIAT_colocalization.R first.")
 write.csv(all_auc, file.path(tbl_dir, "all_samples_crossK_summary.csv"), row.names = FALSE)
 cat("Combined AUC summary:", nrow(all_auc), "(slide, cell_type) pairs across",
     length(unique(all_auc$slide)), "samples\n")
@@ -96,4 +96,4 @@ ggsave(file.path(out_dir, "crossK_grid.png"), p,
        width = max(10, length(slide_lvls) * 2.4), height = max(8, length(ct_lvls) * 1.9),
        dpi = 200, limitsize = FALSE, bg = "white")
 
-cat("\n==================== 10.6.aggregate_colocalization done ====================\n")
+cat("\n==================== 10.5.2.aggregate_colocalization done ====================\n")

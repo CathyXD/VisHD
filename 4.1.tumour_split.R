@@ -143,7 +143,8 @@ g_p <- FeaturePlot(tumour_srt, mod_cols, ncol = 3, reduction = "pearsonumap") &
        scale_color_gradient2(low = "steelblue", mid = "white", high = "indianred")
 ggsave("png/pearson_archetype_module_exp.pdf", plot = g_p, width = 9, height = 6)
 
-tumour_srt <- score_meta_programs(tumour_srt, meta_programs, out_dir = "png")
+# Gavish meta-programs: scored (UCell) and plotted in 9.1 since score_meta_programs()
+# became plot-only (806e341); assigning its NULL return here would wipe tumour_srt.
 
 cat("save tumour object\n")
 qs_save(tumour_srt, "tumour_srt.qs2")

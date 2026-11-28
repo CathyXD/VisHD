@@ -1,5 +1,5 @@
-# 5.3.volcano_plot.R
-# Shared volcano style for every DESeq2 result of 5.3.integrate_DESeq2_deg.R, sourced by
+# 5.3.0.volcano_plot.R
+# Shared volcano style for every DESeq2 result of 5.3.1.integrate_DESeq2_deg.R, sourced by
 # that script and by 5.3.1.redraw_volcano_paired.R.
 #   Dark colours : padj < 0.05 & |log2FC| > 1.25 (red = higher in `pos`, blue = higher in `neg`)
 #   Pale colours : padj < 0.05 with |log2FC| 0.5-1.25

@@ -8,7 +8,7 @@
 #
 # Reproduces:
 #   10.4.tumour_border_aggregate/spatial_plots/all_samples_structure_spatial.png
-#     (10.4.aggregate_tumour_border.R, Plot 3)
+#     (10.4.1.aggregate_tumour_border.R, Plot 3)
 #   9.6.module_viz/aggregate/spatial/spatial_final_annotation_simple_by_slide.png
 #     (9.6.module_viz.R, save_agg_scatter_sp("final_annotation_simple", ...))
 #

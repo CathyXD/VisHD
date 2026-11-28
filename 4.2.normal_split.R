@@ -143,12 +143,8 @@ ggsave("png/pearson_FeaturePlot_normal_score.png",
                           reduction = "pearsonumap"),
        width = 25, height = 15, dpi = 350)
 
-# Gavish meta-programs (drop Malignant sheet for normal cells)
-normal_srt <- score_meta_programs(
-  normal_srt,
-  meta_programs[setdiff(names(meta_programs), "Malignant")],
-  out_dir = "png"
-)
+# Gavish meta-programs: scored (UCell) and plotted in 9.1 since score_meta_programs()
+# became plot-only (806e341); it returns NULL and needs meta_cols, so not called here.
 
 ggsave("png/SVEC_marker.png",
        plot = FeaturePlot(normal_srt, SVEC_marker, reduction = "banksy0.2.umap"),

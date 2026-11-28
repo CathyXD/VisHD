@@ -8,7 +8,7 @@
 #   2. AR and FOLH1 dark spatial feature plots (SpaNorm expression of tumour cells),
 #      8 slides side by side, drawn with dark_feature_plot() from ~/VisHD/functions.R.
 #
-# Reproduces (5.4.tumour_expression_proportion.R / 5.4.3.redraw_heatmaps.R):
+# Reproduces (5.4.1.tumour_expression_proportion.R / 5.4.3.redraw_heatmaps.R):
 #   5.4.expression_proportion/png/4_heatmap_pseudobulk_zscore_Epithelial.pdf
 #   5.4.expression_proportion/png/dark_feature_plots/AR_spatial_dark.png
 #   5.4.expression_proportion/png/dark_feature_plots/FOLH1_spatial_dark.png
@@ -16,7 +16,7 @@
 # Inputs:
 #   ~/VisHD/5.4.expression_proportion/spanorm_expression_per_cell.Rds
 #     (per-cell SpaNorm expression + centroid x/y + category of every tumour cell of the
-#      8 LUT-245-XX/tumour/tumour_srt.qs2, written by 5.4.tumour_expression_proportion.R;
+#      8 LUT-245-XX/tumour/tumour_srt.qs2, written by 5.4.1.tumour_expression_proportion.R;
 #      same values the original read from the Seurat objects, so those are not reloaded)
 #
 # Outputs (~/VisHD/thesis_plots/chapter 3/3/):

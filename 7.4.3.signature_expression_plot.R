@@ -1,13 +1,13 @@
 #!/usr/bin/env Rscript
-# 6.4.3.signature_expression_plot.R   (run-once)
+# 7.4.3.signature_expression_plot.R   (run-once)
 # Standalone plotting: load the integrated tumour-only object from
 # 7.4.tumour_integration_pearson and plot, on the batch-corrected Pearson UMAP
 # (1 x n signatures, same style as groupdeg/FeaturePlot_batch_corrected_groupdeg_1x5.png):
 #   - UCell score of each groupdeg signature (the stored <sig>_gd_UCell columns)
 #   - mean expression of each signature's genes (Spatial "data" layer)
-# Signatures = groupgene_clean.Rds (6.3.1.clean_groupgene.R), as used by 7.4.
+# Signatures = groupgene_clean.Rds (6.3.2.clean_groupgene.R), as used by 7.4.
 #
-# Writes to 6.4.3.signature_expression_plot/:
+# Writes to 7.4.3.signature_expression_plot/:
 #   FeaturePlot_UCell_1x5.png
 #   FeaturePlot_mean_expression_1x5.png
 #   signature_scores.csv          per-cell UCell + mean expression
@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 
 base_dir <- "~/VisHD"
 in_f   <- file.path(base_dir, "7.4.tumour_integration_pearson", "integrated_pearson_srt.qs2")
-outdir <- file.path(base_dir, "6.4.3.signature_expression_plot")
+outdir <- file.path(base_dir, "7.4.3.signature_expression_plot")
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
 groupdeg <- readRDS(file.path(base_dir, "6.3.archetype_module_Jaccard",

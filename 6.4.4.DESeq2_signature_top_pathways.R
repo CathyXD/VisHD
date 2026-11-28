@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 6.4.2.2.DESeq2_signature_top_pathways.R   (run-once, after 6.4.2.0.signature_pos_GSEA.R)
+# 6.4.4.DESeq2_signature_top_pathways.R   (run-once, after 6.4.3.signature_pos_GSEA.R)
 # Per module (DT-1..DT-5) pathway figures from the pseudobulk DESeq2 (pos vs neg) GSEA:
 #   1. top 3 positive + top 3 negative NES, pooled over GO (C5), oncogenic (C6) and Hallmark,
 #      significant (p.adjust < 0.05)

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.4.2.distance_density_average.R   (run-once, after 10.4.1.distance_density_plot.R)
+# 10.4.3.distance_density_average.R   (run-once, after 10.4.2.distance_density_plot.R)
 # Improved version of {tumour_signature,normal_celltype}_distance_density_split.png:
 # instead of one panel per slide, the per-slide densities are averaged across slides
 # into a single CB and a single DT curve per DT-k+ module / normal cell type
@@ -21,7 +21,7 @@
 #           {tumour_signature,normal_celltype}_distance_density_average_stats.csv
 #           tumour_signature_merged_figure.png  (5x1 density | positivity by structure x CB/DT | CB vs DT; 18x15)
 #
-#   Rscript 10.4.2.distance_density_average.R
+#   Rscript 10.4.3.distance_density_average.R
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -177,7 +177,7 @@ tum_res <- analyse(tum_long, "Tumour signature-positive cells:\ndistance to tumo
 
 # ── Merged figure: distance density (5x1) | positivity across structures by CB/DT
 #    (5x2) | positivity CB vs DT by structure (5x3); widths = number of facet columns.
-#    Panels b and c are redrawn from the 10.4.aggregate_tumour_border.R csvs. ──
+#    Panels b and c are redrawn from the 10.4.1.aggregate_tumour_border.R csvs. ──
 box_dir    <- "~/VisHD/10.4.tumour_border_aggregate/structure_boxplots"
 struct_pal <- c(Inside = "pink", Peripheral = "lightgreen", Outside = "yellow")
 st_lvls    <- names(struct_pal)

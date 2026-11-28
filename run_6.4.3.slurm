@@ -5,7 +5,7 @@
 #SBATCH --mem=16G
 #SBATCH --time=1:00:00
 #SBATCH --job-name=sigpos_gsea
-#SBATCH --output="slurmout/6.4.2.0.sigpos_gsea-%j.out"
+#SBATCH --output="slurmout/6.4.3.signature_pos_GSEA-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/6.4.2.0.signature_pos_GSEA.R
+  Rscript ~/VisHD/6.4.3.signature_pos_GSEA.R

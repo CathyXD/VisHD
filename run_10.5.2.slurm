@@ -5,7 +5,7 @@
 #SBATCH --mem=50G
 #SBATCH --time=1:00:00
 #SBATCH --job-name=agg_coloc
-#SBATCH --output="slurmout/10.6.aggregate_colocalization-%j.out"
+#SBATCH --output="slurmout/10.5.2.aggregate_colocalization-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/10.6.aggregate_colocalization.R
+  Rscript ~/VisHD/10.5.2.aggregate_colocalization.R

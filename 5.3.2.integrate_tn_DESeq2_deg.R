@@ -2,7 +2,7 @@
 # 5.3.2.integrate_tn_DESeq2_deg.R
 # Unpaired cross-sample pseudobulk DESeq2: DT vs CB across all tumour samples,
 # sourced from the per-sample tumour+normal object (tumour_normal_anno_srt.qs2)
-# instead of the tumour-only tumour_srt.qs2 used by 5.3.integrate_DESeq2_deg.R.
+# instead of the tumour-only tumour_srt.qs2 used by 5.3.1.integrate_DESeq2_deg.R.
 # Only the unpaired_DT_vs_CB comparison from that script is reproduced here
 # (design ~category_bin, no subclone-pairing requirement) — the paired,
 # paired_sample, and cohort A/B comparisons are out of scope.

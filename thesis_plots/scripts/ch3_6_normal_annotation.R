@@ -5,7 +5,7 @@
 #           (b) batch-corrected UMAP coloured by final annotation,
 #           (c) per slide x Pre/Post cell count of each annotation (boxplot).
 #
-# Reproduces (8.5.additional_analysis.R, sections 0, 1, 3c):
+# Reproduces (8.5.1.additional_analysis.R, sections 0, 1, 3c):
 #   8.4.final_clear_normal_integration/final_annotation_analysis/0_marker_list_dotplot.png
 #   8.4.final_clear_normal_integration/final_annotation_analysis/1_final_annotation_DimPlot.png
 #   8.4.final_clear_normal_integration/final_annotation_analysis/3c_final_annotation_count_boxplot.png

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.7.3.merge_spicyBoxPlot.R   (run-once, after 10.7.spicyR_test.R DT-1 .. DT-5)
+# 10.7.4.merge_spicyBoxPlot.R   (run-once, after 10.7.2.spicyR_test.R DT-1 .. DT-5)
 # Redraws the spicyBoxPlots for normal cell type -> "Tumour DT-k+" pairs with raw
 # p < p_cut as one ggplot, faceted with ggh4x::facet_nested_wrap (outer strip = DT-k+
 # signature, inner strip = normal cell type). Per cell type x signature only the radius
@@ -14,7 +14,7 @@
 #           spicyBoxPlot_DTpos_merged.png
 #           selected_pairs.csv        (all raw-p-passing radii; shown = panel in the figure)
 #
-#   Rscript 10.7.3.merge_spicyBoxPlot.R
+#   Rscript 10.7.4.merge_spicyBoxPlot.R
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -40,7 +40,7 @@ write.csv(sel, file.path(out_dir, "selected_pairs.csv"), row.names = FALSE)
 
 panels <- filter(sel, shown)
 print(as.data.frame(panels[, c("signature", "from", "r", "p_value", "p_adj", "excess_difference")]), digits = 3)
-# Per-slide values for each shown panel; pair key matches 10.7.spicyR_test.R (from__to)
+# Per-slide values for each shown panel; pair key matches 10.7.2.spicyR_test.R (from__to)
 vals <- do.call(rbind, lapply(seq_len(nrow(panels)), function(i) {
   pp <- panels[i, ]
   read.csv(pp$csv, stringsAsFactors = FALSE) %>%

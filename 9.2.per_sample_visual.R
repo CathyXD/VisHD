@@ -73,7 +73,7 @@ meta_xlsx     <- "~/VisHD/public_signature/meta_programs_2025-01-29.xlsx"
 sheetname     <- excel_sheets(meta_xlsx)
 
 # groupgene: named list of the curated tumour signatures (CB-1/CB-2/DT-1..DT-5),
-# each a character vector of gene symbols (from 6.3.archetype_module_Jaccard.r)
+# each a character vector of gene symbols (from 6.3.1.archetype_module_Jaccard.r)
 groupgene <- readRDS("~/VisHD/6.3.archetype_module_Jaccard/groupgene.Rds")
 
 # ── groupgene signature expression, aggregated across all samples ────────────

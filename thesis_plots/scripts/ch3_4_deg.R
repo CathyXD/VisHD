@@ -8,7 +8,7 @@
 #
 # Reproduces (originals):
 #   2_volcano_DT_vs_CB      5.3.DESeq2_results/paired/png/2_volcano_DT_vs_CB.png
-#                           (5.3.1.redraw_volcano_paired.R + 5.3.volcano_plot.R)
+#                           (5.3.1.redraw_volcano_paired.R + 5.3.0.volcano_plot.R)
 #   2_volcano_Post_vs_Pre   5.5.public_data_compare/png/2_volcano_Post_vs_Pre.png (5.5.public_data_compare.R)
 #   4_heatmap_top_DEGs      5.3.DESeq2_results/paired/png/4_heatmap_top_DEGs.png (5.3.3.redraw_heatmap_paired.R)
 #                           + alternative: 5.5.public_data_compare/png/4_heatmap_top_DEGs.png (5.5)
@@ -16,7 +16,7 @@
 #   7_venn_Pre_vs_CB        5.5.public_data_compare/png/7_venn_Pre_vs_CB.png  (5.5; "this study" set switched to the headline paired result)
 #   enrich_cohortB_vs_A_DT_allgenes_dotplot
 #                           5.3.DESeq2_results/paired/enrich_cohortB_vs_A_DT_allgenes_dotplot.pdf
-#                           (5.3.integrate_DESeq2_deg.R, functions.R::pathwayenrich_dotplot)
+#                           (5.3.1.integrate_DESeq2_deg.R, functions.R::pathwayenrich_dotplot)
 #
 # Inputs:
 #   ~/VisHD/5.3.DESeq2_results/paired/deseq2_res_DT_vs_CB.Rds

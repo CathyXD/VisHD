@@ -10,7 +10,7 @@
 #
 # Reproduces:
 #   (1) 5.4.expression_proportion/png/5_boxplot_pseudobulk_zscore_archetype_modules_DT_vs_CB.png
-#       (5.4.5.pseudobulk_signature_zscore.R, plot_group(names(mods), ...))
+#       (5.4.3.pseudobulk_signature_zscore.R, plot_group(names(mods), ...))
 #   (2) 9.3.aggregate_cell_composition/barplots/barplot_category_by_subclone_anno.png
 #       (9.3.aggreate_cell_composition_analysis.R, section 3)
 #   (3) 9.2.tumour_normal_visual/umap/pearson_subclone_by_slide.png

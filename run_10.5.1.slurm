@@ -6,7 +6,7 @@
 #SBATCH --time=3:00:00
 #SBATCH --job-name=spiat_coloc
 #SBATCH --array=1-8
-#SBATCH --output="slurmout/10.5.SPIAT_colocalization-%j-%a.out"
+#SBATCH --output="slurmout/10.5.1.SPIAT_colocalization-%j-%a.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -32,4 +32,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/10.5.SPIAT_colocalization.R "$SLURM_ARRAY_TASK_ID"
+  Rscript ~/VisHD/10.5.1.SPIAT_colocalization.R "$SLURM_ARRAY_TASK_ID"

@@ -9,6 +9,8 @@
 #SBATCH --mem=100G
 #SBATCH --time=08:20:00
 #SBATCH --array=1-8
+#SBATCH --account=pawsey1172
+#SBATCH --partition=work
 
 dir="${MYSCRATCH}"
 # Set the image and tag we want to use

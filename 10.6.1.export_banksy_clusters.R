@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 10.6.1.export_banksy_clusters.R   (per-sample, array 1-8)
 # Dumps the BANKSY spatial cluster of every cell from LUT-245-XX/tumour_normal_anno_srt.qs2
-# (written by 9.1) so the Python COZI step (10.6.COZI_conditional_score.py) can stratify
+# (written by 9.1) so the Python COZI step (10.6.2.COZI_conditional_score.py) can stratify
 # by spatial domain without loading Seurat.
 #
 # Output: ~/VisHD/10.6.COZI_conditional_score/banksy_meta/<slide>_banksy.csv  (cell, banksy_clusters)

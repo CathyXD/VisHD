@@ -1,4 +1,4 @@
-# 9.5.integrative_infercnv.r
+# 9.5.1.integrative_infercnv.r
 # InferCNV on the combined tumour + normal integration from 10.0. InferCNV
 # groups: normal cells use `final_annotation`; tumour cells use
 # "<slide>_<subclone>". Each group is down-sampled to 1000 cells if larger.

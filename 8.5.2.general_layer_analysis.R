@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # 8.5.2.general_layer_analysis.R   (per-general_layer-group, array 1-5)
-# General-layer (coarse compartment) counterpart of 8.5.additional_analysis.R,
+# General-layer (coarse compartment) counterpart of 8.5.1.additional_analysis.R,
 # split out from that script's former Sections 7-9. general_layer subsetting
 # is independent of the fine cell-type pipeline, and running both in one
 # script meant a crash partway through the fine cell-type loop (e.g. the
@@ -14,7 +14,7 @@
 # full subset -> recluster/DE -> visualization pipeline for exactly one
 # group, so a slow/large group (Stromal) no longer blocks the others.
 #
-# Requires 8.5.additional_analysis.R to have run at least once first — it
+# Requires 8.5.1.additional_analysis.R to have run at least once first — it
 # reads `general_layer` from the SAME normal_srt_final_anno.qs2 object that
 # script derives (from final_annotation) and saves back.
 #
@@ -62,7 +62,7 @@ cat("Loading", in_srt, "\n")
 srt <- qs_read(in_srt)
 if (!"general_layer" %in% colnames(srt@meta.data))
   stop("`general_layer` column not found on ", in_srt,
-       " — run 8.5.additional_analysis.R first")
+       " — run 8.5.1.additional_analysis.R first")
 cat("  ", ncol(srt), "cells\n")
 
 general_levels <- levels(srt$general_layer)
@@ -73,7 +73,7 @@ layer      <- general_levels[arg]
 layer_safe <- gsub("[^A-Za-z0-9]+", "_", layer)
 cat("Processing general_layer group:", layer, "\n")
 
-# Same marker_list as 8.5.additional_analysis.R's Section 8 all_marker-purity
+# Same marker_list as 8.5.1.additional_analysis.R's Section 8 all_marker-purity
 # check (kept in sync manually; not sourced from that script to stay standalone).
 marker_list <- list(
   CAF           = c("COL1A1", "COL1A2", "DCN", "LUM", "SFRP4"),

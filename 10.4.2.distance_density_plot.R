@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.4.1.distance_density_plot.R   (run-once, after 10.4.aggregate_tumour_border.R)
+# 10.4.2.distance_density_plot.R   (run-once, after 10.4.1.aggregate_tumour_border.R)
 # Signed distance of every cell to the nearest Peripheral tumour cell, computed
 # independently for each slide x CB/DT. Sign: positive = towards the tumour
 # interior, negative = outside the tumour (sign taken from the pre-merge
@@ -16,7 +16,7 @@
 #         Distances are always computed per slide x CB/DT; "merged" only pools the values for plotting.
 #         merged: fill = DT-k+ signature (tumour) or cell type (normal)
 #
-#   Rscript 10.4.1.distance_density_plot.R
+#   Rscript 10.4.2.distance_density_plot.R
 
 suppressPackageStartupMessages({
   library(dplyr)

@@ -5,7 +5,7 @@
 #SBATCH --mem=60G
 #SBATCH --time=1:00:00
 #SBATCH --job-name=spicyR_sigplot
-#SBATCH --output="slurmout/10.7.2.signifPlot-%j.out"
+#SBATCH --output="slurmout/10.7.3.signifPlot_r20-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -30,4 +30,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/10.7.2.signifPlot_r20.R
+  Rscript ~/VisHD/10.7.3.signifPlot_r20.R

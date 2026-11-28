@@ -34,7 +34,7 @@ Hall <- readRDS(file.path(base_dir, "Hall.Rds"))
 C5   <- readRDS(file.path(base_dir, "C5.Rds"))
 C6   <- readRDS(file.path(base_dir, "C6.Rds"))
 
-# Public signature gene sets (same collections as 5.3.integrate_DESeq2_deg.R)
+# Public signature gene sets (same collections as 5.3.1.integrate_DESeq2_deg.R)
 archetype_module <- readRDS(file.path(base_dir, "public_signature/clean_module.Rds"))
 meta_programs <- read_excel(
   file.path(base_dir, "public_signature/meta_programs_2025-01-29.xlsx"),

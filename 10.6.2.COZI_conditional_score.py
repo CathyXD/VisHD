@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""10.6.COZI_conditional_score.py   (per-sample 1-8, then `aggregate` run-once)
+"""10.6.2.COZI_conditional_score.py   (per-sample 1-8, then `aggregate` run-once)
 
 COZI (Schiller et al. 2026, https://github.com/SchapiroLabor/COZIpy) neighbour-preference
 analysis on the per-sample tumour+normal Visium HD objects. For every ordered pair of cell
@@ -14,7 +14,7 @@ on the cell centroids.
 Two cell-identity sets (ANNOTATIONS):
   final_annotation  `final_annotation` as written by 9.1 (normal subtypes + "Tumour DT-x/DT-y" combos)
   layer_identity    normal cells -> general layer (Stromal/Myeloid/Lymphoid/Epithelial/Neural, same map
-                    as 8.5.additional_analysis.R); tumour cells -> full tumour identity, unsimplified
+                    as 8.5.1.additional_analysis.R); tumour cells -> full tumour identity, unsimplified
                     ("Tumour DT-1", "Tumour DT-1/DT-3", ... exactly as in final_annotation)
 
 Three ways to facet (FACETS). Within each stratum the kNN graph is rebuilt on that stratum's
@@ -33,8 +33,8 @@ Outputs under ~/VisHD/10.6.COZI_conditional_score/:
   aggregate/<annotation>_<facet>_mean.csv + .png       mean over samples (whole + structure only;
                                                        BANKSY cluster ids are not comparable across slides)
 
-  python 10.6.COZI_conditional_score.py <sample-index 1-8>
-  python 10.6.COZI_conditional_score.py aggregate
+  python 10.6.2.COZI_conditional_score.py <sample-index 1-8>
+  python 10.6.2.COZI_conditional_score.py aggregate
 
 Env: /scratch/pawsey1172/sweng/conda/envs/cozi  (python 3.11, numpy, pandas, scipy, matplotlib, cozipy)
 """
@@ -68,7 +68,7 @@ STRUCT_LVLS = ["Inside", "Infiltrated.CoI", "Peripheral", "Peripheral.CoI", "Str
 PERIPHERAL_MAP = {"Internal.margin": "Inside", "Border": "Peripheral", "External.margin": "Peripheral",
                   "Internal.margin.CoI": "Infiltrated.CoI", "External.margin.CoI": "Peripheral.CoI"}
 
-# 8.5.additional_analysis.R general_layer_map
+# 8.5.1.additional_analysis.R general_layer_map
 GENERAL_LAYER = {
     "B/T cells": "Lymphoid", "Plasma": "Lymphoid", "Macrophages": "Myeloid",
     "Epithelial": "Epithelial", "SVEC": "Epithelial", "Smooth muscle": "Stromal",

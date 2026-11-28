@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.5.SPIAT_colocalization.R   (per-sample, array 1-8)
+# 10.5.1.SPIAT_colocalization.R   (per-sample, array 1-8)
 # SPIAT cell-colocalisation workflow on the per-sample tumour+normal object
 # (LUT-245-XX/tumour_normal_anno_srt.qs2): quantifies how much each normal
 # `cell_type` colocalizes with Tumour cells (Tumour subclones 1/2 pooled into
@@ -28,7 +28,7 @@
 #   per_sample_crossK/   <slide>_<cell_type>_crossK.csv  (r, theo, border columns from the fv object)
 #                        <slide>_<cell_type>_crossK.png  (base plot(df_cross))
 #
-#   Rscript 10.5.SPIAT_colocalization.R <sample-index 1-8>
+#   Rscript 10.5.1.SPIAT_colocalization.R <sample-index 1-8>
 #
 # NOTE: SPIAT must be installed (already available in the spatial:4.5v6 image;
 #       see 10.3.SPIAT_tumour_border.R for the BiocManager install line if not).
@@ -46,7 +46,7 @@ suppressPackageStartupMessages({
 # ── CLI arg ────────────────────────────────────────────────────────────────────
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) == 0 || is.na(suppressWarnings(as.numeric(args[1]))))
-  stop("Usage: Rscript 10.5.SPIAT_colocalization.R <sample-index 1-8>")
+  stop("Usage: Rscript 10.5.1.SPIAT_colocalization.R <sample-index 1-8>")
 arg <- as.numeric(args[1])
 
 paths <- system("realpath ~/VisHD/LUT-245-*/", intern = TRUE)

@@ -12,12 +12,12 @@
 #
 # Reproduces :
 #   (a) 10.7.spicyR_test/DT-<k>/plots/passing_pairs/spicyBoxPlot_r<r>_<from>__Tumour_DT-<k>_.png
-#       (10.7.spicyR_test.R, spicyR::spicyBoxPlot, modes DT-1..DT-5):
+#       (10.7.2.spicyR_test.R, spicyR::spicyBoxPlot, modes DT-1..DT-5):
 #       r10 CAF->DT-4+, r20 CAF->DT-3+, r20 CAF->DT-5+, r20 Macrophages->DT-1+/DT-3+/DT-4+/DT-5+,
 #       r20 Plasma->DT-4+
-#   (b) 10.7.spicyR_test/merged_spicyBoxPlot/spicyBoxPlot_DTpos_merged.png (10.7.3.merge_spicyBoxPlot.R)
+#   (b) 10.7.spicyR_test/merged_spicyBoxPlot/spicyBoxPlot_DTpos_merged.png (10.7.4.merge_spicyBoxPlot.R)
 #   The spicy fits were not saved; per-slide values come from the spaghetti
-#   tables written by 10.7.spicyR_test.R from the same qualifying-slide fit that
+#   tables written by 10.7.2.spicyR_test.R from the same qualifying-slide fit that
 #   spicyBoxPlot drew (values checked against the original PNGs). spicyBoxPlot's
 #   point-size "relative weight" is not saved, so points are unweighted here.
 #

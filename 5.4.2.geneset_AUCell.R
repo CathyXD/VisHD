@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
-# 5.4.4.geneset_AUCell.R   (run-once)
+# 5.4.2.geneset_AUCell.R   (run-once)
 # AUCell score of each 5.4 gene set (AR+FOLH1, AR genes, NE genes, DEGs up in DT / up in CB,
 # Epithelial and its four sub-programs) in tumour cells, CB vs DT. AUCell is rank-based on the
 # raw counts of every cell, so the per-sample objects have to be reloaded (the cached 5.4
 # tables only hold the 176 tested genes). Per-cell AUC is averaged per sample x category; one
 # point per sample, lines join CB and DT of the same sample, paired Wilcoxon across samples.
 # Replaces the earlier SpaNorm average-expression boxplots.
-# Gene sets are parsed from 5.4.tumour_expression_proportion.R so the two cannot drift apart.
+# Gene sets are parsed from 5.4.1.tumour_expression_proportion.R so the two cannot drift apart.
 #
 # Writes (5.4.expression_proportion/): AUCell_geneset_per_sample.csv,
 #   AUCell_geneset_wilcoxon_DT_vs_CB.csv, png/5_boxplot_AUCell_score_DT_vs_CB_<set>.png
 #
-#   Rscript 5.4.4.geneset_AUCell.R
+#   Rscript 5.4.2.geneset_AUCell.R
 
 suppressPackageStartupMessages({
   library(Seurat)
@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 })
 
 # ── Definitions from 5.4 (top-level assignments only) ────────────────────────
-src   <- path.expand("~/VisHD/5.4.tumour_expression_proportion.R")
+src   <- path.expand("~/VisHD/5.4.1.tumour_expression_proportion.R")
 exprs <- parse(src)
 want  <- c("samples", "base_dir", "outdir", "png_dir", "deg_path", "top_degs", "deg_up_DT", "deg_up_CB",
            "ar_genes", "ne_genes", "epithelial_genes", "epi_genes", "key_genes", "wrap_to")

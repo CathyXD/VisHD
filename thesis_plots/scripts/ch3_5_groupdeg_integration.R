@@ -10,7 +10,7 @@
 #
 # Reproduces:
 #   7.4.1.redraw_groupdeg_1x5.R      -> 7.4.tumour_integration_pearson/groupdeg/FeaturePlot_batch_corrected_groupdeg_1x5.png
-#   7.4.tumour_integration_pearson.R -> (2x3 variant of the same FeaturePlots; no original PNG on disk)
+#   7.4.1.tumour_integration_pearson.R -> (2x3 variant of the same FeaturePlots; no original PNG on disk)
 #   7.4.2.binned_continuum_heatmap.R -> groupdeg/tumour_identity_umap.png, groupdeg/binned_continuum_heatmap.png
 #
 # Input   : ~/VisHD/7.4.tumour_integration_pearson/integrated_pearson_srt.qs2

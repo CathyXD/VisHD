@@ -5,7 +5,7 @@
 #SBATCH --mem=50G
 #SBATCH --time=1:00:00
 #SBATCH --job-name=merge_spicy_box
-#SBATCH --output="slurmout/10.7.3.merge_spicyBoxPlot-%j.out"
+#SBATCH --output="slurmout/10.7.4.merge_spicyBoxPlot-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/10.7.3.merge_spicyBoxPlot.R
+  Rscript ~/VisHD/10.7.4.merge_spicyBoxPlot.R

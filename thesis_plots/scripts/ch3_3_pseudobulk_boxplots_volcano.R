@@ -5,7 +5,7 @@
 #   and the AR-gene volcano plot of the paired DESeq2 Post-vs-Pre result.
 #
 # Reproduces:
-#   5.4.5.pseudobulk_signature_zscore.R
+#   5.4.3.pseudobulk_signature_zscore.R
 #     png/5_boxplot_pseudobulk_zscore_AR_NE_genes_DT_vs_CB.png
 #     png/5_boxplot_pseudobulk_zscore_gene_panels_DT_vs_CB.png
 #     png/pseudobulk_zscore_per_gene/5_boxplot_pseudobulk_zscore_per_gene_AR_FOLH1.png

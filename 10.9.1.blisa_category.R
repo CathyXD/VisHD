@@ -14,7 +14,7 @@
 #   * blisa(): dmax = 100 µm, nsim = 9999 permutations, min_ligand = 5, min_receptor = 5,
 #              cpu_threads = $SLURM_CPUS_PER_TASK
 #
-# Outputs (~/VisHD/10.9.test_blisa/LUT-245-07/category_<CB1|CB2|DT>/): same layout as 10.9
+# Outputs (~/VisHD/10.9.1.blisa_category/LUT-245-07/category_<CB1|CB2|DT>/): same layout as the retired 10.9 test
 #   blisa_res.qs2 / binned.qs2, tables/ (LR_results, CCI_scores, pathway_results,
 #   cell_type_counts), plots/ (LRrank, CCI heatmap/summary, per top LR pair, pathways)
 
@@ -38,7 +38,7 @@ UM_PER_PX  <- 0.29     # approximate; same as 10.1.Statial.R / 10.7.1.export_cel
 n_top      <- 10       # top significant LR pairs / pathways given per-pair plots
 n_cpu      <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "4"))
 
-base_dir <- file.path("~/VisHD/10.9.test_blisa", sample)
+base_dir <- file.path("~/VisHD/10.9.1.blisa_category", sample)
 flat <- function(df) df[, !vapply(df, is.list, logical(1)), drop = FALSE]
 safe <- function(x) gsub("[^A-Za-z0-9_.-]+", "_", x)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 10.4.aggregate_tumour_border.R   (run-once)
+# 10.4.1.aggregate_tumour_border.R   (run-once)
 # Aggregates the per-sample cell-position tables from 10.3.SPIAT_tumour_border.R
 # into cross-sample final_annotation composition per tumour-border Structure
 # category (Inside [Inside+Internal.margin] / Peripheral [Border+External.margin] / Outside;
@@ -16,7 +16,7 @@
 #           structure_boxplots/celltype_boxplot_{CoI_structures,Other_structures}.png (+csvs; cell_type rows x Structure cols)
 #           structure_boxplots/normal_celltype_proportion_within_region_boxplot.png (+csvs)
 #
-#   Rscript 10.4.aggregate_tumour_border.R
+#   Rscript 10.4.1.aggregate_tumour_border.R
 
 suppressPackageStartupMessages({
   library(dplyr)

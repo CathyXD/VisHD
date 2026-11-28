@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""10.6.2.COZI_CB_vs_DT.py   (per-sample 1-8, then `compare` run-once)
+"""10.6.3.COZI_CB_vs_DT.py   (per-sample 1-8, then `compare` run-once)
 
 COZI neighbour preference, CB (pre-treatment) vs DT (post-treatment) tissue. CB and DT cells of a
 slide lie in separate tissue pieces (~100% of kNN neighbours share category_bin), so COZI is run
-within each piece separately, with the same settings as 10.6.COZI_conditional_score.py.
+within each piece separately, with the same settings as 10.6.2.COZI_conditional_score.py.
 
 Cell identities (tumour collapsed to a single "Tumour" label so CB and DT are comparable):
   layer    normal -> general layer (Stromal/Myeloid/Lymphoid/Epithelial/Neural)
@@ -14,8 +14,8 @@ Outputs under ~/VisHD/10.6.COZI_conditional_score/cb_vs_dt/:
   paired_<annotation>.csv                      one row per slide x A x B present in both CB and DT
   compare_<annotation>.csv + .png              paired (per-slide) DT - CB, Wilcoxon signed-rank
 
-  python 10.6.2.COZI_CB_vs_DT.py <sample-index 1-8>
-  python 10.6.2.COZI_CB_vs_DT.py compare
+  python 10.6.3.COZI_CB_vs_DT.py <sample-index 1-8>
+  python 10.6.3.COZI_CB_vs_DT.py compare
 """
 import importlib.util
 import sys
@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 from scipy.stats import wilcoxon
 
 _spec = importlib.util.spec_from_file_location(
-    "cozi106", Path(__file__).with_name("10.6.COZI_conditional_score.py"))
+    "cozi106", Path(__file__).with_name("10.6.2.COZI_conditional_score.py"))
 c106 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(c106)
 

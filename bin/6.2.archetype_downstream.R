@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # 6.2.archetype_downstream.R
 # Cross-sample downstream analysis of archetypal analysis results.
-# Reads per-sample archetype_result/ CSVs + native tumour_srt.qs2, then:
+# Reads per-sample 6.1.archetype/{sample}/ CSVs + native tumour_srt.qs2, then:
 #   - Aggregates archetype expression and pathway enrichment across all 8 samples
 #   - Computes archetype–archetype correlations (expression + pathway)
 #   - Derives recurrent gene expression modules via hierarchical clustering
@@ -60,7 +60,7 @@ pop_expr_list <- list()  # per-sample per-archetype mean SpaNorm expression (gen
 
 for (i in seq_along(samples)) {
   s          <- samples[i]
-  result_dir <- file.path(base_dir, s, "tumour", "archetype_result")
+  result_dir <- file.path(base_dir, "6.1.archetype", s)   # copy of {s}/tumour/archetype_result (purged), as in the DT/CB variants
 
   expr_f  <- file.path(result_dir, "archetype_expression.csv")
   pw_e_f  <- file.path(result_dir, "pathway_enrichment_est.csv")

@@ -8,8 +8,8 @@ suppressPackageStartupMessages({
   library(qs2)
   library(grid)
   library(dendextend, lib.loc = "~/R_Library/4.5")
-  library(ggplotify, lib.loc = "~/R_Library/4.5")
-  library(ggalluvial, lib.loc = "~/R_Library/4.5")
+  library(ggplotify)
+  library(ggalluvial)
   library(patchwork)
 })
 
@@ -21,47 +21,11 @@ base_dir <- "~/VisHD"
 outdir   <- file.path(base_dir, "6.3.archetype_module_Jaccard")
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
-# ── DEG markers ───────────────────────────────────────────────────────────────
-markers <- read.csv(file.path(base_dir,
-  "6.2.archetype_downstream_tumour/archetype_group_DE_MAST_all_samples.csv"))
-markers$arch_group <- markers$archetype   # already "{slide}_A{n}", matching arch_expr_list row labels
+# Single stream: modules come from the DT (post) and CB (pre) archetype tracks
+# only. The all-tumour track (6.1 all / 6.2.archetype_downstream.R) was retired
+# to bin/ (Nov 2026): it only produced the unused "WT" groups.
 
-# ── Per-archetype-group gene sets (significant, up, expression-enriched) ───────
-arch_expr_list <- list()
-for (s in samples) {
-  expr_f <- file.path(base_dir, "6.1.archetype", s, "archetype_expression.csv")
-  if (!file.exists(expr_f)) {
-    message("Skipping ", s, " — missing archetype_expression.csv")
-    next
-  }
-  expr <- read.csv(expr_f, row.names = 1, check.names = FALSE)
-  rownames(expr) <- paste0(s, "_A", rownames(expr))   # label rows {sample}_A{idx}
-  arch_expr_list[[s]] <- expr
-}
-common_genes  <- Reduce(intersect, lapply(arch_expr_list, colnames))
-common_genes  <- common_genes[!grepl("^MT-", common_genes)]
-arch_expr_all <- do.call(rbind, lapply(unname(arch_expr_list), function(df) df[, common_genes]))
-arch_expr_enrich <- apply(arch_expr_all, 1, function(x) colnames(arch_expr_all)[x > 0])   # genes enriched in this archetype group
-arch_expr_enrich <- arch_expr_enrich[lengths(arch_expr_enrich) > 10]
-
-arch_group_gene <- sapply(unique(markers$arch_group), function(arch) {
-  markergene <- markers %>%
-    filter(arch_group == arch, p_val_adj < 0.05, avg_log2FC > 0, pct.1 >0.3) %>%
-    pull(gene)
-  markergene
-  # enrichgene <- colnames(arch_expr_all)[arch_expr_all[arch, ] > 0.05]
-  # intersect(enrichgene, markergene)
-})
-arch_group_DEG <- arch_group_gene[lengths(arch_group_gene) > 10]
-
-for(g in names(arch_group_DEG)) arch_group_DEG[[g]] <- intersect(arch_group_DEG[[g]], arch_expr_enrich[[g]])
-
-
-# Pairwise overlap (Jaccard) between archetype-group gene sets
 jaccard <- function(a, b) length(intersect(a, b)) / length(union(a, b))
-DEGmat <- outer(seq_along(arch_group_DEG), seq_along(arch_group_DEG),
-             Vectorize(function(i, j) jaccard(arch_group_DEG[[i]], arch_group_DEG[[j]])))
-dimnames(DEGmat) <- list(names(arch_group_DEG), names(arch_group_DEG))
 
 library(igraph); library(Matrix)
 find_group <- function(J, thr = 0.10) {
@@ -110,7 +74,7 @@ make_exclusive <- function(groupgene, group, markers) {
 }
 
 # ── DT DEG markers (merge DEGs + enriched genes, DT archetype track) ───────────
-# Same merge pattern as arch_group_DEG above (markers filtered by p_val_adj/
+# Archetype-group gene sets: markers filtered by p_val_adj/
 # avg_log2FC/pct.1, intersected with expression-enriched genes), sourced from
 # the DT-only archetype outputs (6.2.archetype_downstream_tumour_DT /
 # 6.1.DT_archetype), as in 6.3.DT_archetype_module.r.
@@ -154,9 +118,9 @@ DEGmat_DT <- outer(seq_along(arch_group_DEG_DT), seq_along(arch_group_DEG_DT),
 dimnames(DEGmat_DT) <- list(names(arch_group_DEG_DT), names(arch_group_DEG_DT))
 
 # ── CB DEG markers (merge DEGs + enriched genes, CB archetype track) ───────────
-# Same merge pattern as arch_group_DEG above, sourced from the CB-only archetype
+# Same merge pattern as the DT block above, sourced from the CB-only archetype
 # outputs (6.2.archetype_downstream_tumour_CB / 6.1.CB_archetype), mirroring the
-# DT block above (6.3.archetype_module_Jaccard.r).
+# DT block above (6.3.1.archetype_module_Jaccard.r).
 markerlist_CB <- readRDS(file.path(base_dir,
   "6.2.archetype_downstream_tumour_CB", "archetype_group_DE_MAST.Rds"))
 markers_CB <- bind_rows(markerlist_CB, .id = "sample")
@@ -260,16 +224,6 @@ analyse_modules <- function(mods,
 }
 
 colfun <- colorRamp2(c(0, 0.3, 1), c("royalblue", "white", "red2"))
-png(file.path(outdir, "overlap_heatmap_DEG.png"), width = 1400, height = 1200, res = 150)
-draw(Heatmap(DEGmat, name = "jaccard", col = colfun))
-dev.off()
-
-res       <- derive_groupgene(arch_group_DEG, DEGmat, cutoff = 0.3, split_file = file.path(outdir, "group_split_heatmap_DEG.png"))
-DEGgroup <- res$group
-DEGgroup <- DEGgroup[lengths(DEGgroup)>1]
-   # 3 groups of archetype groups
-groupgene <- res$groupgene[names(DEGgroup)]
-names(groupgene) <- paste("WT", names(groupgene), sep = "-")
 
 # ── DEGmat_DT: heatmap + derive_groupgene for DT archetype-group gene sets ──────
 png(file.path(outdir, "overlap_heatmap_DEG_DT.png"), width = 1400, height = 1200, res = 150)
@@ -295,7 +249,7 @@ DEGgroup_CB <- DEGgroup_CB[lengths(DEGgroup_CB)>1]
 groupgene_CB <- res_CB$groupgene[names(DEGgroup_CB)]
 names(groupgene_CB) <- paste("CB", names(groupgene_CB), sep = "-")
 
-total_groupgene <- c(groupgene, groupgene_DT, groupgene_CB)
+total_groupgene <- c(groupgene_DT, groupgene_CB)
 # res <- analyse_modules(total_groupgene, min_size = 3, max_degree = 2, drop_blocks = NULL,
 #                 plot = FALSE, verbose = TRUE)
 

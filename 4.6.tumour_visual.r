@@ -138,7 +138,7 @@ for (i in seq_along(paths)) {
 big_df <- do.call(rbind, long_list)
 big_df$slide    <- factor(big_df$slide, levels = slide_levels)
 big_df$category <- factor(big_df$category)
-big_df$clone    <- factor(big_df$subclone)
+big_df$clone    <- factor(big_df$clone)
 write.csv(big_df, file.path(tbl_dir, "per_cell_long.csv"), row.names = FALSE)
 
 n_slides <- length(slide_levels)
@@ -180,14 +180,14 @@ if (nrow(d_sp) > 0) {
     geom_point(size = 0.2) +
     facet_wrap(~ slide, ncol = ncf, scales = "free") +
     scale_colour_manual(values = category_pal, name = "category") +
-    coord_fixed() + scale_y_reverse() +
+    scale_y_reverse() +
     labs(title = "Tissue centroids — category") +
     theme_bw(base_size = 8)
   p_sp_clone <- ggplot(d_sp, aes(x_centroid, y_centroid, colour = clone)) +
     geom_point(size = 0.2) +
     facet_wrap(~ slide, ncol = ncf, scales = "free") +
     scale_colour_manual(values = clone_pal, name = "clone") +
-    coord_fixed() + scale_y_reverse() +
+    scale_y_reverse() +
     labs(title = "Tissue centroids — subclone") +
     theme_bw(base_size = 8)
   ggsave(file.path(spa_dir, "spatial_category_subclone_by_slide.png"),

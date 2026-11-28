@@ -2,10 +2,10 @@
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=60G
-#SBATCH --time=1:00:00
-#SBATCH --job-name=spicyR_sigplot
-#SBATCH --output="slurmout/10.7.2.signifPlot-%j.out"
+#SBATCH --mem=100G
+#SBATCH --time=3:00:00
+#SBATCH --job-name=spicyR
+#SBATCH --output="slurmout/10.7.spicyR-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -30,4 +30,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/10.7.2.signifPlot_r20.R
+  Rscript ~/VisHD/10.7.spicyR_test.R ${MODE:-detailed}

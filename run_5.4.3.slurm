@@ -2,10 +2,10 @@
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=60G
-#SBATCH --time=1:00:00
-#SBATCH --job-name=redraw_heatmaps
-#SBATCH --output="slurmout/5.4.3.redraw_heatmaps-%j.out"
+#SBATCH --mem=80G
+#SBATCH --time=3:00:00
+#SBATCH --job-name=pb_zscore_sig
+#SBATCH --output="slurmout/5.4.5.pseudobulk_signature_zscore-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --partition=work
@@ -31,4 +31,4 @@ singularity exec -c \
 -B ${dir}:$HOME \
 -B ${tmp_dir}:/var \
 ${imagename} \
-Rscript ~/VisHD/5.4.3.redraw_heatmaps.R
+Rscript ~/VisHD/5.4.5.pseudobulk_signature_zscore.R

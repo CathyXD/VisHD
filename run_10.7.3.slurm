@@ -1,26 +1,25 @@
 #!/bin/bash -l
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=1
-#SBATCH --mem=50G
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=60G
 #SBATCH --time=1:00:00
-#SBATCH --job-name=merge_spicy_box
-#SBATCH --output="slurmout/10.7.3.merge_spicyBoxPlot-%j.out"
+#SBATCH --job-name=spicyR_sigplot
+#SBATCH --output="slurmout/10.7.2.signifPlot-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
 #SBATCH --partition=work
 
 dir="${MYSCRATCH}"
-image="docker://swweng/spatial:4.5v6"
+image="docker://bioconductor/bioconductor_docker:devel-R-4.6.1"
 
 module load singularity/4.3.5-slurm
 
 mkdir -p $dir
 cd ${dir}
 
-imagename=${image##*/}
-imagename=${imagename/:/_}.sif
+imagename=bioconductor_docker_devel-R-4.6.1.sif
 
 tmp_dir="/tmp/tmp_$USER"
 mkdir -p $tmp_dir
@@ -31,4 +30,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/10.7.3.merge_spicyBoxPlot.R
+  Rscript ~/VisHD/10.7.2.signifPlot_r20.R

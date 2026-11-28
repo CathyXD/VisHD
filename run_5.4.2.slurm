@@ -4,8 +4,8 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=80G
 #SBATCH --time=3:00:00
-#SBATCH --job-name=archetype_module_expr
-#SBATCH --output="slurmout/5.4.2.archetype_module_expression-%j.out"
+#SBATCH --job-name=geneset_AUCell
+#SBATCH --output="slurmout/5.4.4.geneset_AUCell-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --partition=work
@@ -31,4 +31,4 @@ singularity exec -c \
 -B ${dir}:$HOME \
 -B ${tmp_dir}:/var \
 ${imagename} \
-Rscript ~/VisHD/5.4.2.archetype_module_expression.R
+Rscript ~/VisHD/5.4.4.geneset_AUCell.R

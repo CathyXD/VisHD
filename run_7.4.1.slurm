@@ -2,10 +2,10 @@
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=100G
-#SBATCH --time=1:00:00
-#SBATCH --job-name=groupdeg_1x5
-#SBATCH --output="slurmout/7.4.groupdeg_1x5-%j.out"
+#SBATCH --mem=150G
+#SBATCH --time=5:00:00
+#SBATCH --job-name=tumour_pearson
+#SBATCH --output="slurmout/7.4.tumour_pearson-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/7.4.1.redraw_groupdeg_1x5.R
+  Rscript ~/VisHD/7.4.tumour_integration_pearson.R

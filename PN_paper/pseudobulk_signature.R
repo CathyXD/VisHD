@@ -3,6 +3,8 @@ library(Seurat)
 library(Matrix)
 library(tidyverse)
 library(ggpubr)
+library(GSVA, lib.loc = "~/R_Library/4.5")
+library(edgeR)
 
 base_dir <- "~/VisHD"
 out_dir  <- "~/VisHD/PN_paper/pseudobulk"
@@ -21,8 +23,10 @@ pal_tis <- c(LOW = "#4C72B0", INT = "#DD8452", HIGH = "#C44E52")
 sig_TIS <- c("PSMB10", "HLA-DQA1", "HLA-DRB1", "CMKLR1", "CCL5", "CXCL9",
              "CD27", "CXCR6", "IDO1", "STAT1", "TIGIT", "LAG3",
              "CD274", "PDCD1LG2", "CD276", "HLA-E", "CD8A", "NKG7")
-sig_AD  <- c("AR", "FOLH1", "KLK2", "KLK3", "KLK4", "TMPRSS2", "NKX3-1", "HOXB13", "TRPM8")
-sigs <- list(NE = sig_NE, AD = sig_AD, TIS = sig_TIS)
+sig_AD  <- c("SPDEF", "NKX3-1", "HOXB13", "MYC", "TBX3", "GRHL2", "GATA2", "ZNF761", "NFIX",
+             "BRCA1", "BRCA2", "KLK3")
+source("~/VisHD/PN_paper/regulon_signatures.R")   # sig_ATF3, sig_FOS
+sigs <- list(NE = sig_NE, AD = sig_AD, TIS = sig_TIS, ATF3_regulon = sig_ATF3, FOS_regulon = sig_FOS)
 
 # ---- 1. pseudobulk: sum raw counts per slide x CB/DT, for each subset -------
 subsets <- c(all = NA, tumour_only = "Tumour", normal_only = "Normal")  # compartment filter
@@ -59,20 +63,25 @@ meta <- tibble(id = names(pb), n_cells = unlist(ncell)) |>
                             levels = c("LOW", "INT", "HIGH")))
 saveRDS(list(counts = pb_mat, meta = meta), file.path(out_dir, "pseudobulk_counts.rds"))
 
-# ---- 2. log-CPM, signature score = mean gene z-score across pseudobulks -----
-lcpm <- log2(t(t(pb_mat) / colSums(pb_mat)) * 1e6 + 1)
-z <- t(scale(t(lcpm[rowSums(lcpm) > 0, ])))
-score_sig <- function(genes) {
+# ---- 2. edgeR TMM log-CPM, signature score = GSVA enrichment score ----------
+dge  <- DGEList(pb_mat)
+keep <- filterByExpr(dge, group = meta$group)
+dge  <- calcNormFactors(dge[keep, , keep.lib.sizes = FALSE])
+lcpm <- cpm(dge, log = TRUE)
+message("  filterByExpr kept ", nrow(lcpm), "/", nrow(pb_mat), " genes")
+sig_used <- lapply(sigs, function(genes) {
   mapped <- apply_alias(genes, rownames(pb_mat))
   changed <- setdiff(mapped, genes)
   if (length(changed)) message("  alias-mapped: ", paste(changed, collapse = ", "))
-  used <- intersect(mapped, rownames(z))
-  message("  not found: ", paste(setdiff(mapped, rownames(z)), collapse = ", "))
+  used <- intersect(mapped, rownames(lcpm))
+  message("  not found: ", paste(setdiff(mapped, rownames(lcpm)), collapse = ", "))
   message(sprintf("  %d/%d genes found", length(used), length(genes)))
-  colMeans(z[used, , drop = FALSE], na.rm = TRUE)
-}
+  used
+})
+# continuous log-CPM -> Gaussian kernel CDF
+gsva_es <- gsva(gsvaParam(lcpm, sig_used, kcdf = "Gaussian"), verbose = FALSE)
 scores <- meta
-for (s in names(sigs)) { message(s); scores[[s]] <- score_sig(sigs[[s]])[scores$id] }
+for (s in names(sigs)) scores[[s]] <- gsva_es[s, scores$id]
 write.csv(scores, file.path(out_dir, "pseudobulk_signature_scores.csv"), row.names = FALSE)
 
 # ---- 3. CB vs DT per signature (paired across slides) -----------------------
@@ -100,7 +109,7 @@ p1 <- ggplot(long_pair, aes(group, score, fill = group)) +
                      label = "p.format", size = 3) +
   scale_fill_manual(values = pal_cat) +
   facet_wrap(~ signature, scales = "free_y", nrow = 1) +
-  labs(x = NULL, y = "pseudobulk signature score (mean z of logCPM)") +
+  labs(x = NULL, y = "pseudobulk GSVA score") +
   theme_bw() + theme(legend.position = "none")
 
 # ---- 4. TIS vs NE correlation, coloured by CB / DT --------------------------
@@ -114,7 +123,7 @@ p2 <- ggplot(scores, aes(TIS, NE)) +
   ggrepel::geom_text_repel(aes(label = sub("LUT-245-", "", sample)), size = 3, max.overlaps = Inf) +
   annotate("text", x = -Inf, y = Inf, label = lab, hjust = -0.05, vjust = 1.1, size = 3.2) +
   scale_fill_manual(values = pal_cat, name = NULL) +
-  labs(x = "TIS score (pseudobulk)", y = "NE score (pseudobulk)") +
+  labs(x = "TIS GSVA score (pseudobulk)", y = "NE GSVA score (pseudobulk)") +
   theme_bw()
 
 cor_by_group <- scores |> group_by(group) |>
@@ -145,7 +154,7 @@ p3 <- ggplot(long_t, aes(tis_group, score)) +
   stat_compare_means(method = "kruskal.test", label = "p.format", size = 3,
                      label.x.npc = "left", label.y.npc = "top") +
   facet_wrap(~ signature, scales = "free_y", nrow = 1) +
-  labs(x = "TIS group", y = "pseudobulk signature score") +
+  labs(x = "TIS group", y = "pseudobulk GSVA score") +
   theme_bw()
 
 sc_t <- scores |> filter(!is.na(tis_group))
@@ -160,7 +169,7 @@ p4 <- ggplot(sc_t, aes(TIS, NE)) +
   scale_colour_manual(values = pal_tis, guide = "none") +
   scale_shape_manual(values = c(CB = 21, DT = 24), name = NULL) +
   guides(fill = guide_legend(override.aes = list(shape = 21))) +
-  labs(x = "TIS score (pseudobulk)", y = "NE score (pseudobulk)") +
+  labs(x = "TIS GSVA score (pseudobulk)", y = "NE GSVA score (pseudobulk)") +
   theme_bw()
 
 cor_by_tis <- sc_t |> group_by(tis_group) |> filter(n() >= 3) |>
@@ -183,7 +192,7 @@ facet_cor_plot <- function(dat, facet_var, fill_var, pal, fill_name) {
               hjust = -0.05, vjust = 1.1, size = 3, inherit.aes = FALSE) +
     scale_fill_manual(values = pal, name = fill_name) +
     facet_wrap(vars(.data[[facet_var]]), scales = "free", nrow = 1) +
-    labs(x = "TIS score (pseudobulk)", y = "NE score (pseudobulk)") +
+    labs(x = "TIS GSVA score (pseudobulk)", y = "NE GSVA score (pseudobulk)") +
     theme_bw()
   list(plot = p, stats = mutate(st, across(all_of(facet_var), as.character)))
 }
@@ -192,7 +201,7 @@ fc_tis <- facet_cor_plot(sc_t, "tis_group", "tis_group", pal_tis, "TIS group")
 write.csv(fc_cat$stats, file.path(out_dir, "TIS_vs_NE_facet_category_stats.csv"), row.names = FALSE)
 write.csv(fc_tis$stats, file.path(out_dir, "TIS_vs_NE_facet_TISgroup_stats.csv"), row.names = FALSE)
 
-pdf(file.path(out_dir, "pseudobulk_signature.pdf"), width = 8, height = 4)
+pdf(file.path(out_dir, "pseudobulk_signature.pdf"), width = 13, height = 4)
 print(p1); print(p2); print(p3); print(p4)
 dev.off()
 pdf(file.path(out_dir, "TIS_vs_NE_facet_category.pdf"), width = 7, height = 4)

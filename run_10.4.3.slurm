@@ -1,11 +1,11 @@
 #!/bin/bash -l
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=50G
 #SBATCH --time=1:00:00
-#SBATCH --job-name=sigpos_gsea
-#SBATCH --output="slurmout/6.4.2.0.sigpos_gsea-%j.out"
+#SBATCH --job-name=dist_density_avg
+#SBATCH --output="slurmout/10.4.2.distance_density_average-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
 #SBATCH --account=pawsey1172
@@ -31,4 +31,4 @@ srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
   -B ${dir}:$HOME \
   -B ${tmp_dir}:/var \
   ${imagename} \
-  Rscript ~/VisHD/6.4.2.0.signature_pos_GSEA.R
+  Rscript ~/VisHD/10.4.2.distance_density_average.R

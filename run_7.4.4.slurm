@@ -2,14 +2,14 @@
 #SBATCH --ntasks=1
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=80G
-#SBATCH --time=3:00:00
-#SBATCH --job-name=geneset_AUCell
-#SBATCH --output="slurmout/5.4.4.geneset_AUCell-%j.out"
+#SBATCH --mem=60G
+#SBATCH --time=1:00:00
+#SBATCH --job-name=signature_AR_FOLH1_corr
+#SBATCH --output="slurmout/6.4.4.signature_AR_FOLH1_correlation-%j.out"
 #SBATCH --mail-user=Sirui.Weng@petermac.org
 #SBATCH --mail-type=ALL
+#SBATCH --account=pawsey1172
 #SBATCH --partition=work
-#SBATCH --account=pawsey1424
 
 dir="${MYSCRATCH}"
 image="docker://swweng/spatial:4.5v6"
@@ -26,9 +26,9 @@ tmp_dir="/tmp/tmp_$USER"
 mkdir -p $tmp_dir
 
 srun -N $SLURM_JOB_NUM_NODES -n $SLURM_NTASKS -c $SLURM_CPUS_PER_TASK \
-singularity exec -c \
--B ${tmp_dir}:/tmp \
--B ${dir}:$HOME \
--B ${tmp_dir}:/var \
-${imagename} \
-Rscript ~/VisHD/5.4.4.geneset_AUCell.R
+  singularity exec -c \
+  -B ${tmp_dir}:/tmp \
+  -B ${dir}:$HOME \
+  -B ${tmp_dir}:/var \
+  ${imagename} \
+  Rscript ~/VisHD/6.4.4.signature_AR_FOLH1_correlation.R

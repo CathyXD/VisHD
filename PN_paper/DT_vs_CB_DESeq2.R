@@ -4,7 +4,7 @@
 # replots both as PDF from those tables:
 #   5.3.DESeq2_results/paired/png/2_volcano_DT_vs_CB.png  -> volcano_DT_vs_CB.pdf
 #   5.3.DESeq2_results/paired/enrich_DT_vs_CB_dotplot.pdf -> GSEA_dotplot_DT_vs_CB.pdf
-# Pseudobulk DESeq2, DT vs CB, paired by sample and subclone (5.3.integrate_DESeq2_deg.R).
+# Pseudobulk DESeq2, DT vs CB, paired by sample and subclone (5.3.1.integrate_DESeq2_deg.R).
 #
 #   Rscript ~/VisHD/PN_paper/DT_vs_CB_DESeq2.R
 
@@ -14,7 +14,7 @@ suppressPackageStartupMessages({
   library(ggrepel)
   library(clusterProfiler)   # class definitions for the saved gseaResult objects
 })
-# (volcano style is defined below; 5.3.volcano_plot.R no longer used)
+# (volcano style is defined below; 5.3.0.volcano_plot.R no longer used)
 
 src_dir <- path.expand("~/VisHD/5.3.DESeq2_results/paired")
 out_dir <- path.expand("~/VisHD/PN_paper/DT_vs_CB_DESeq2")
